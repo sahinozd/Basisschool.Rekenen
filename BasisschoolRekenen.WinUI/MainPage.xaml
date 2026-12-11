@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="BasisschoolRekenen_WinUI.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    RequestedTheme="Light">
+    <Page.Resources>
+        <Style x:Key="AdventureButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF155EEF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="24,12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </Page.Resources>
+    <Grid Background="#FFF1F5F9">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <VisualState x:Name="WideLayout">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="720" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="HeroMascot.Visibility" Value="Visible" />
+                        <Setter Target="HeroText.FontSize" Value="32" />
+                        <Setter Target="PracticeTitle.FontSize" Value="25" />
+                        <Setter Target="QuestionText.FontSize" Value="28" />
+                        <Setter Target="ClockViewbox.Width" Value="220" />
+                        <Setter Target="ClockViewbox.Height" Value="220" />
+                        <Setter Target="HeroSubtitle.Visibility" Value="Visible" />
+                        <Setter Target="SetupSubtitle.Visibility" Value="Visible" />
+                        <Setter Target="SetupTitle.FontSize" Value="27" />
+                        <Setter Target="GroupBox.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="LevelBox.(Grid.Row)" Value="0" />
+                        <Setter Target="LevelBox.(Grid.Column)" Value="2" />
+                        <Setter Target="LevelBox.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="CategoryBox.(Grid.Row)" Value="0" />
+                        <Setter Target="CategoryBox.(Grid.Column)" Value="4" />
+                        <Setter Target="CategoryBox.(Grid.ColumnSpan)" Value="2" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup>
+                <VisualState>
+                    <VisualState.StateTriggers><AdaptiveTrigger MinWindowWidth="480" /></VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="TableActions.Orientation" Value="Horizontal" />
+                        <Setter Target="CheckActions.Orientation" Value="Horizontal" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+        <Image x:Name="BackgroundImage" Source="Assets/Backgrounds/PanoramaBackground-HD.jpg"
+               Stretch="UniformToFill" IsHitTestVisible="False" />
+        <Border Background="#DCF1F5F9" IsHitTestVisible="False" />
+        <ScrollViewer x:Name="PageScrollViewer" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Visible" HorizontalContentAlignment="Stretch">
+            <!-- WinUI Binding is valid here; ReSharper misidentifies its constructor. -->
+            <!-- ReSharper disable once Xaml.ConstructorWarning -->
+            <StackPanel Width="{Binding ViewportWidth, ElementName=PageScrollViewer}" MaxWidth="1160"
+                        HorizontalAlignment="Stretch" Padding="20,20,20,40" Spacing="16">
+                <Border x:Name="HeroPanel" CornerRadius="20">
+                    <Border.Background>
+                        <ImageBrush ImageSource="Assets/Backgrounds/PanoramaBackground-HD.jpg" Stretch="UniformToFill" />
+                    </Border.Background>
+                    <Border Background="#E8172B4D" CornerRadius="20" Padding="24">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                        <StackPanel Spacing="10" VerticalAlignment="Center">
+                            <TextBlock x:Name="BrandText" Text="REKENAVONTUUR" Foreground="#FF8FE5DB" FontSize="12" FontWeight="Bold" CharacterSpacing="160" />
+                            <TextBlock x:Name="HeroText" Text="Klaar voor de volgende uitdaging?" Foreground="White" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="HeroSubtitle" Text="Elke stap telt. Kies een onderwerp en ontdek wat je al kunt." Visibility="Collapsed" Foreground="#FFD5E3F3" FontSize="16" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <!-- Referenced by the adaptive visual state. -->
+                        <!-- ReSharper disable once UnusedMember.Local -->
+                        <Grid x:Name="HeroMascot" Grid.Column="1" Width="138" Height="110" Visibility="Collapsed" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <Border Width="90" Height="90" CornerRadius="24" Background="#335CE1CF" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            <Border Width="76" Height="76" CornerRadius="20" Background="#FF31B5AB" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                                <TextBlock Text="÷" FontSize="42" FontWeight="SemiBold" Foreground="#FF102C40" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border Width="50" Height="50" CornerRadius="15" Background="#FFFFCF70" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                <TextBlock Text="×" FontSize="27" FontWeight="SemiBold" Foreground="#FF483617" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                    </Border>
+                </Border>
+
+                <InfoBar x:Name="StatusBar" IsOpen="False" IsClosable="True" />
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <!-- ReSharper disable once Xaml.ConstructorWarning -->
+                    <ComboBox x:Name="LanguageBox" Header="Taal / Language" HorizontalAlignment="Left"
+                              VerticalAlignment="Center" Visibility="{Binding Visibility, ElementName=SetupPanel}"
+                              SelectionChanged="LanguageBox_SelectionChanged">
+                        <x:String>Nederlands</x:String>
+                        <x:String>English</x:String>
+                    </ComboBox>
+                <Border Grid.Column="1" Background="#F8FFFFFF" BorderBrush="#FFD9E2EF" BorderThickness="1" CornerRadius="12" Padding="14,4" HorizontalAlignment="Right">
+                    <ToggleSwitch x:Name="SoundToggle" Header="Geluid" OnContent="Aan" OffContent="Uit"
+                                  IsOn="True" HorizontalAlignment="Left" />
+                </Border>
+                </Grid>
+
+                <StackPanel x:Name="SetupPanel" Spacing="16">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock x:Name="SetupTitle" Text="Kies wat je wilt oefenen" FontSize="22" FontWeight="Bold" Foreground="#FF172B4D" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SetupSubtitle" Text="Begin op jouw niveau, je kunt altijd wisselen." Visibility="Collapsed" Foreground="#FF526579" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Background="#FFFFE8AE" CornerRadius="12" Padding="16,10" VerticalAlignment="Center">
+                            <TextBlock x:Name="StarsText" Text="★ 0 sterren" Foreground="#FF684500" FontWeight="Bold" />
+                        </Border>
+                    </Grid>
+                    <Border Background="#FCFFFFFF" BorderBrush="#FFD9E2EF" BorderThickness="1" CornerRadius="16" Padding="20">
+                        <StackPanel Spacing="14">
+                            <TextBlock x:Name="ChooseText" Text="Stel je oefening in" FontSize="18" FontWeight="SemiBold" Foreground="#FF172B4D" />
+                            <Grid ColumnDefinitions="*,*,*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="0" RowSpacing="10">
+                                <ComboBox x:Name="GroupBox" Grid.ColumnSpan="3" Margin="0,0,6,0" Header="Groep" SelectionChanged="GroupBox_SelectionChanged" HorizontalAlignment="Stretch" />
+                                <ComboBox x:Name="LevelBox" Grid.Column="3" Grid.ColumnSpan="3" Margin="6,0,6,0" Header="Stap" HorizontalAlignment="Stretch">
+                                    <x:String>Stap 1</x:String>
+                                    <x:String>Stap 2</x:String>
+                                    <x:String>Stap 3</x:String>
+                                </ComboBox>
+                                <ComboBox x:Name="CategoryBox" Grid.Row="1" Grid.ColumnSpan="6" Margin="6,0,0,0" Header="Onderwerp" SelectionChanged="CategoryBox_SelectionChanged" HorizontalAlignment="Stretch" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <ItemsControl x:Name="ActivityGrid" AutomationProperties.Name="Kies een oefening">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- ReSharper disable once Xaml.ConstructorWarning -->
+                                <Button Click="Activity_Click" Padding="16" BorderThickness="1" BorderBrush="#FFD9E2EF"
+                                        Background="White" CornerRadius="16" Width="226" MinHeight="142" Margin="0,0,12,12"
+                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                        AutomationProperties.Name="{Binding Name}">
+                                    <StackPanel Spacing="12">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <Border Background="#FFE7F4F4" CornerRadius="10" Width="42" Height="42" HorizontalAlignment="Left">
+                                            <!-- ReSharper disable once Xaml.ConstructorWarning -->
+                                            <TextBlock Text="{Binding Icon}" FontSize="22" Foreground="#FF08776E" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <!-- ReSharper disable once Xaml.ConstructorWarning -->
+                                        <TextBlock Grid.Column="1" Text="{Binding Category}" FontSize="12" FontWeight="SemiBold" Foreground="#FF526579" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                        </Grid>
+                                        <!-- ReSharper disable once Xaml.ConstructorWarning -->
+                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Foreground="#FF172B4D" TextWrapping="Wrap" MaxLines="2" />
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Background="#FFEDF8F5" BorderBrush="#FFBFE4DB" BorderThickness="1" CornerRadius="14" Padding="16">
+                        <TextBlock x:Name="BadgeText" Foreground="#FF175C50" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    </Border>
+                    <TextBlock x:Name="ProgressText" Foreground="#FF526579" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border x:Name="TablePanel" Visibility="Collapsed" Background="White" BorderBrush="#FFE3DEF6"
+                        BorderThickness="1" CornerRadius="24" Padding="28">
+                    <StackPanel Spacing="16">
+                        <TextBlock x:Name="TableTitle" Text="✕  Welke tafel kies jij?" FontSize="26" FontWeight="Bold" Foreground="#FF27204F" />
+                        <TextBlock x:Name="TableSubtitle" Text="Oefen alle sommen van één tafel, van 1 tot en met 10." Foreground="#FF514B6D" TextWrapping="Wrap" />
+                        <ComboBox x:Name="TableBox" Header="Tafel" HorizontalAlignment="Left" MinWidth="180" />
+                        <!-- Referenced by the adaptive visual state. -->
+                        <!-- ReSharper disable once UnusedMember.Local -->
+                        <StackPanel x:Name="TableActions" Spacing="10">
+                            <Button x:Name="StartTableButton" Content="Begin met de tafel" Style="{StaticResource AdventureButton}" Click="StartTable_Click" />
+                            <Button x:Name="TableBackButton" Content="Terug" Click="Home_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel x:Name="PracticePanel" Visibility="Collapsed" Spacing="10">
+                    <Border CornerRadius="18" Padding="22,18">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#FF173A68" Offset="0" />
+                                <GradientStop Color="#FF087F8C" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <StackPanel Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel Spacing="4">
+                                    <TextBlock x:Name="PracticeTitle" FontSize="18" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="RoundText" Foreground="#FFDFEEF7" />
+                                </StackPanel>
+                                <Button x:Name="PracticeBackButton" Grid.Column="1" Content="Terug" Click="Stop_Click" VerticalAlignment="Center" />
+                            </Grid>
+                            <ProgressBar x:Name="RoundProgress" Minimum="0" Maximum="10" Height="8" Foreground="#FF7CE1CD" />
+                        </StackPanel>
+                    </Border>
+                    <Border Background="#FDFFFFFF" BorderBrush="#FFD9E2EF" BorderThickness="1" CornerRadius="18" Padding="20">
+                        <StackPanel Spacing="14">
+                            <TextBlock x:Name="MissionLabel" Text="JOUW OPGAVE" FontWeight="Bold" FontSize="12" Foreground="#FF0B766E" CharacterSpacing="120" />
+                            <TextBlock x:Name="QuestionText" FontSize="22" FontWeight="SemiBold" Foreground="#FF172B4D" TextWrapping="Wrap" />
+                            <Button x:Name="GuideButton" Content="ⓘ  Zo werkt het" Click="Guide_Click" HorizontalAlignment="Left" />
+                            <Border x:Name="GuidePanel" Visibility="Collapsed" Background="#FFF0F7FF" BorderBrush="#FFBBDCF4"
+                                    BorderThickness="1" CornerRadius="16" Padding="16">
+                                <StackPanel Spacing="8">
+                                    <TextBlock x:Name="GuideTitle" FontWeight="Bold" FontSize="18" Foreground="#FF173A67" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="GuideText" Foreground="#FF173A67" FontSize="15" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="GuideHint" Foreground="#FF173A67" TextWrapping="Wrap" />
+                                    <HyperlinkButton x:Name="GuideLink" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="WorkLayout" FontFamily="Consolas" FontSize="26" Foreground="#FF27204F" Visibility="Collapsed" />
+                            <Viewbox x:Name="ClockViewbox" Width="140" Height="140" HorizontalAlignment="Left" Visibility="Collapsed">
+                                <Canvas x:Name="ClockCanvas" Width="220" Height="220" AutomationProperties.Name="Analoge klok" />
+                            </Viewbox>
+                            <ItemsControl x:Name="CoinDisplay" Visibility="Collapsed">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <TextBlock x:Name="InstructionText" Foreground="#FF514B6D" TextWrapping="Wrap" />
+                            <StackPanel x:Name="CoinChoicePanel" Visibility="Collapsed" Spacing="8">
+                                <ItemsControl x:Name="CoinChoiceGrid">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock x:Name="CoinChoiceText" Foreground="#FF514B6D" />
+                            </StackPanel>
+                            <ContentControl x:Name="DivisionWork" Visibility="Collapsed" HorizontalContentAlignment="Stretch" />
+                            <ContentControl x:Name="MultiplicationWork" Visibility="Collapsed" />
+                            <ContentControl x:Name="ClockAnswerWork" Visibility="Collapsed" />
+                            <ContentControl x:Name="FractionWork" Visibility="Collapsed" />
+                            <ItemsControl x:Name="SelectionGrid" Visibility="Collapsed">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                            <StackPanel x:Name="ClockChoicePanel" Visibility="Collapsed" Spacing="8">
+                                <ItemsControl x:Name="ClockChoiceGrid">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock x:Name="ClockChoiceText" Foreground="#FF514B6D" />
+                            </StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="420" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="ScratchBox" Header="Kladblok (mag, hoeft niet)" AcceptsReturn="True" TextWrapping="Wrap"
+                                         MinHeight="86" HorizontalAlignment="Stretch" Visibility="Collapsed" />
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="420" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="AnswerBox" Header="Jouw antwoord" HorizontalAlignment="Stretch"
+                                         KeyDown="AnswerBox_KeyDown" PlaceholderText="Typ hier je antwoord" />
+                            </Grid>
+                            <StackPanel x:Name="PaymentPanel" Visibility="Collapsed" Spacing="10">
+                                <ItemsControl x:Name="PaymentGrid">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <TextBlock x:Name="PaymentText" TextWrapping="Wrap" Foreground="#FF27204F" />
+                                <ItemsControl x:Name="SelectedPaymentGrid">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                                <Button x:Name="ClearCoinsButton" Content="Munten wissen" Click="ClearCoins_Click" HorizontalAlignment="Left" />
+                            </StackPanel>
+                            <TextBlock x:Name="FeedbackText" Foreground="#FF4933A7" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock x:Name="HintText" Foreground="#FF514B6D" TextWrapping="Wrap" />
+                            <!-- Referenced by the adaptive visual state. -->
+                            <!-- ReSharper disable once UnusedMember.Local -->
+                            <StackPanel x:Name="CheckActions" Spacing="10">
+                                <Button x:Name="CheckButton" Content="Controleer" Style="{StaticResource AdventureButton}" Click="Check_Click" />
+                                <Button x:Name="HintButton" Content="Geef me een tip" Click="Hint_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Border x:Name="ResultPanel" Visibility="Collapsed" Background="White" BorderBrush="#FFE3DEF6"
+                        BorderThickness="1" CornerRadius="24" Padding="32">
+                    <StackPanel Spacing="16" HorizontalAlignment="Center">
+                        <TextBlock Text="🎉" FontSize="55" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="ResultTitle" Text="Wat heb jij goed geoefend!" FontSize="28" FontWeight="Bold" Foreground="#FF27204F" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock x:Name="ResultStars" FontSize="36" Foreground="#FF9C6800" HorizontalAlignment="Center" />
+                        <TextBlock x:Name="ResultText" Foreground="#FF514B6D" TextAlignment="Center" TextWrapping="Wrap" />
+                        <Button Style="{StaticResource AdventureButton}" Click="Home_Click" HorizontalAlignment="Stretch">
+                            <TextBlock x:Name="NewAdventureLabel" Text="Kies een nieuw avontuur" TextWrapping="Wrap" TextAlignment="Center" />
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

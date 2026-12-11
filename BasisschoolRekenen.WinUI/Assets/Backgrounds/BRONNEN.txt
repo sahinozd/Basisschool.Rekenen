@@ -1,0 +1,15 @@
+Achtergronden
+
+CalendarBg-HD.jpg, ChalkboardMath-HD.jpg, Clocks-HD.jpg, GewichtBg-HD.jpg,
+LengteBg-HD.jpg en PanoramaBackground-HD.jpg zijn lokaal met Real-ESRGAN
+viermaal vergrote versies van de bestaande telefoonafbeeldingen. Het model
+reconstrueert details; kleine tekst, cijfers en vormen kunnen afwijken.
+ChalkboardMath-HD.jpg is nogmaals vergroot. De originele bestanden blijven
+ongewijzigd in deze map aanwezig.
+
+PanoramaBackground.jpg vermeldt in de metadata: Michel Vuijlsteke,
+copyright 2006, alle rechten voorbehouden.
+
+EuroBg-HD.jpg is een nieuwe achtergrond samengesteld met aangepaste
+ECB-afbeeldingen van de gemeenschappelijke zijde van euromunten.
+Bronnen en bewerkingen: ../Geld/BRONNEN.txt.

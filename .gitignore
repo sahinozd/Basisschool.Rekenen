@@ -1,0 +1,18 @@
+# Build- en IDE-bestanden
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+[Tt]est[Rr]esult*/
+*.user
+*.suo
+*.binlog
+*.nupkg
+*.snupkg
+
+# Lokale publicaties
+/Publish/
+
+# Oorspronkelijke achtergronden en afgeleiden, rechten nog niet vastgesteld
+/BasisschoolRekenen.WinUI/Assets/Backgrounds/*.jpg
+!/BasisschoolRekenen.WinUI/Assets/Backgrounds/EuroBg-HD.jpg
