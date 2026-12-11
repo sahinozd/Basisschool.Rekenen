@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.5.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\BasisschoolRekenen.WinUI\ClockWords.cs" Link="ClockWords.cs" />
+    <Compile Include="..\BasisschoolRekenen.WinUI\Exercises.cs" Link="Exercises.cs" />
+    <Compile Include="..\BasisschoolRekenen.WinUI\ExerciseGuide.cs" Link="ExerciseGuide.cs" />
+    <Compile Include="..\BasisschoolRekenen.WinUI\ProgressStore.cs" Link="ProgressStore.cs" />
+  </ItemGroup>
+
+</Project>

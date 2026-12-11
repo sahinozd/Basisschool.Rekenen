@@ -1,0 +1,24 @@
+Munten: Europese Centrale Bank (ECB), gemeenschappelijke zijde van de
+euromunten, https://www.ecb.europa.eu/euro/coins/common/html/index.en.html.
+Oorspronkelijke afbeeldingen:
+https://www.ecb.europa.eu/euro/coins/common/shared/img/common_1cent_800.jpg
+https://www.ecb.europa.eu/euro/coins/common/shared/img/common_2cent_800.jpg
+https://www.ecb.europa.eu/euro/coins/common/shared/img/common_5cent_800.jpg
+https://www.ecb.europa.eu/euro/coins/common/shared/img/10common.jpg
+https://www.ecb.europa.eu/euro/coins/common/shared/img/common_20cent_800.jpg
+https://www.ecb.europa.eu/euro/coins/common/shared/img/common_50cent_800.jpg
+https://www.ecb.europa.eu/euro/coins/common/shared/img/common_1euro_800.jpg
+https://www.ecb.europa.eu/euro/coins/common/shared/img/common_2euro_800.jpg
+
+Bewerking: omgezet van JPEG naar PNG; bijna witte achtergrond aan de buitenkant
+transparant gemaakt en de transparante randen zijn licht verzacht.
+Het ontwerp van de gemeenschappelijke zijde is van de
+Europese Commissie. Zie voor de gebruiksvoorwaarden:
+https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html
+https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A52001DC0600
+
+Biljetten: Europese Centrale Bank (ECB), eerste serie eurobiljetten,
+voorzijde, afbeeldingen gemarkeerd als "specimen" op 72 dpi.
+https://www.ecb.europa.eu/euro/banknotes/images/html/index.en.html
+Bronarchief: https://www.ecb.europa.eu/euro/shared/img/Banknotes%20ES1%20Specimen%2072dpi.zip
+Bewerking: omgezet van JPEG naar PNG zonder het aantal pixels te vergroten.
