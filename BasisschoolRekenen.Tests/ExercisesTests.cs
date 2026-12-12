@@ -20,10 +20,8 @@ public sealed class ExercisesTests
             Assert.IsFalse(string.IsNullOrWhiteSpace(nl.Text), exercise.Kind.ToString());
             Assert.IsFalse(string.IsNullOrWhiteSpace(en.Text), exercise.Kind.ToString());
             Assert.AreNotEqual(nl.Text, en.Text, exercise.Kind.ToString());
-            if (nl.Link is not null)
-            {
-                Assert.IsTrue(Uri.TryCreate(nl.Link, UriKind.Absolute, out var uri) && uri.Scheme == "https");
-            }
+            Assert.IsTrue(Uri.TryCreate(nl.Link, UriKind.Absolute, out var uri) && uri.Scheme == "https",
+                exercise.Kind.ToString());
         }
     }
 
@@ -43,6 +41,7 @@ public sealed class ExercisesTests
             {
                 Assert.AreNotEqual(dutch.Link, english.Link, exercise.Kind.ToString());
             }
+
         }
 
         Assert.AreEqual("https://www.mathsisfun.com/long_division2.html",
@@ -50,6 +49,20 @@ public sealed class ExercisesTests
         Assert.AreEqual(
             "https://www.rekenen-oefenen.nl/instruction/rekenen/getallen/basisbewerkingen/delen/staartdelen/staartdelen-1",
             ExerciseGuides.For(ExerciseKind.LongDivision, false).Link);
+    }
+
+    [TestMethod]
+    [DataRow(ExerciseKind.WordProblem, false, "https://wijzeroverdebasisschool.nl/uitleg/redactiesommen#stappenplan")]
+    [DataRow(ExerciseKind.WordProblem, true, "https://www.mathsisfun.com/algebra/word-questions-solving.html")]
+    [DataRow(ExerciseKind.PlaceValue, false, "https://www.rekenen-oefenen.nl/instruction/rekenen/getallen/getallen-en-getalrelaties/getalbegrip/de-opbouw-van-getallen")]
+    [DataRow(ExerciseKind.DigitalClock, false, "https://www.rekenen-oefenen.nl/instruction/rekenen/meten-en-meetkunde/tijd/klokkijken/de-digitale-klok/de-digitale-klok")]
+    [DataRow(ExerciseKind.Remainder, false, "https://www.rekenen-oefenen.nl/instruction/rekenen/getallen/basisbewerkingen/delen/groepjes-maken-met-rest")]
+    [DataRow(ExerciseKind.Remainder, true, "https://www.mathsisfun.com/numbers/division-remainder.html")]
+    [DataRow(ExerciseKind.DecimalToFraction, false, "https://www.rekenen-oefenen.nl/instruction/rekenen/verhoudingen/procenten/relatie-tussen-breuken-procenten-en-kommagetallen/van-kommagetal-naar-breuk")]
+    [DataRow(ExerciseKind.DecimalSubtract, false, "https://wijzeroverdebasisschool.nl/uitleg/kommagetallen-minsommen")]
+    public void GuidanceLinksPointToExplanationsForTheExercise(ExerciseKind kind, bool english, string expectedLink)
+    {
+        Assert.AreEqual(expectedLink, ExerciseGuides.For(kind, english).Link);
     }
 
     /// <summary>
@@ -252,24 +265,51 @@ public sealed class ExercisesTests
             ["km"] = 1000m, ["m"] = 1m, ["dm"] = 0.1m,
             ["cm"] = 0.01m, ["mm"] = 0.001m
         };
+        var dutchNames = new Dictionary<string, string>
+        {
+            ["kg"] = "kilogram", ["g"] = "gram", ["mg"] = "milligram",
+            ["km"] = "kilometer", ["m"] = "meter", ["dm"] = "decimeter",
+            ["cm"] = "centimeter", ["mm"] = "millimeter"
+        };
+        var englishNames = new Dictionary<string, string>
+        {
+            ["kg"] = "kilogram", ["g"] = "gram", ["mg"] = "milligram",
+            ["km"] = "kilometre", ["m"] = "metre", ["dm"] = "decimetre",
+            ["cm"] = "centimetre", ["mm"] = "millimetre"
+        };
+        var sawTwoKilograms = false;
         foreach (var exercise in Exercises.ForGroup(8).Where(e => e.Kind is ExerciseKind.Weight or ExerciseKind.Length))
         {
             var seen = new HashSet<string>();
-            var random = new Random(728);
+            var english = Exercises.ForGroup(8, true).Single(e => e.Kind == exercise.Kind);
             for (var i = 0; i < 500; i++)
             {
-                var question = Exercises.Create(8, 3, exercise, random);
+                var question = Exercises.Create(8, 3, exercise, new Random(i));
+                var translated = Exercises.Create(8, 3, english, new Random(i), english: true);
                 var match = Regex.Match(question.Prompt, @"^Hoeveel (\w+) is (\d+) (\w+)\?$");
                 Assert.IsTrue(match.Success, question.Prompt);
                 string to = match.Groups[1].Value, from = match.Groups[3].Value;
                 var amount = int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+                if (from == "kg" && to == "g" && amount == 2)
+                {
+                    sawTwoKilograms = true;
+                    Assert.AreEqual(AnswerResult.Correct, question.Answer.Check("2000"));
+                }
                 Assert.AreEqual(amount * units[from] / units[to], ((NumberAnswer)question.Answer).Value,
                     question.Prompt);
+                StringAssert.Contains(question.Instruction, $"{from} = {dutchNames[from]}");
+                StringAssert.Contains(question.Instruction, $"{to} = {dutchNames[to]}");
+                StringAssert.Contains(translated.Instruction, $"{from} = {englishNames[from]}");
+                StringAssert.Contains(translated.Instruction, $"{to} = {englishNames[to]}");
                 seen.Add($"{from}-{to}");
             }
 
             Assert.AreEqual(exercise.Kind == ExerciseKind.Weight ? 4 : 8, seen.Count);
         }
+
+        Assert.IsTrue(sawTwoKilograms);
+        var weight = Exercises.ForGroup(4).Single(e => e.Kind == ExerciseKind.Weight);
+        StringAssert.Contains(Exercises.Create(4, 1, weight, new Random(1)).Instruction, "kg = kilogram");
     }
 
     /// <summary>
@@ -308,12 +348,12 @@ public sealed class ExercisesTests
     [TestMethod]
     public void FractionCalculationsProduceCorrectResultsForAllFourOperations()
     {
-        var exercise = Exercises.ForGroup(6).Single(item => item.Kind == ExerciseKind.FractionMath);
+        var exercise = Exercises.ForGroup(7).Single(item => item.Kind == ExerciseKind.FractionMath);
         var random = new Random(31);
         var operations = new HashSet<string>();
         for (var i = 0; i < 1000; i++)
         {
-            var question = Exercises.Create(6, 3, exercise, random);
+            var question = Exercises.Create(7, 3, exercise, random);
             var parts = question.Prompt.Split(' ');
             var first = parts[0].Split('/');
             var second = parts[2].Split('/');
@@ -341,13 +381,17 @@ public sealed class ExercisesTests
     public void BasicArithmeticAndMoneyQuestionsMatchTheirShownValues()
     {
         var random = new Random(41);
-        foreach (var exercise in Exercises.ForGroup(5).Where(e =>
-                     e.Kind is ExerciseKind.Add or ExerciseKind.Subtract or ExerciseKind.Multiply or
-                         ExerciseKind.Divide or ExerciseKind.CoinValue or ExerciseKind.CoinTotal))
+        for (var group = 3; group <= 8; group++)
+        for (var level = 1; level <= 3; level++)
+        foreach (var exercise in Exercises.ForGroup(group).Where(e =>
+                     e.Kind is ExerciseKind.Add or ExerciseKind.Subtract or ExerciseKind.AddTens or
+                         ExerciseKind.SubtractFromTens or ExerciseKind.Tables or ExerciseKind.Multiply or
+                         ExerciseKind.MultiplyTens or ExerciseKind.Divide or ExerciseKind.CoinValue or
+                         ExerciseKind.CoinTotal))
         {
-            for (var i = 0; i < 250; i++)
+            for (var i = 0; i < 100; i++)
             {
-                var question = Exercises.Create(5, 3, exercise, random);
+                var question = Exercises.Create(group, level, exercise, random);
                 var answer = (NumberAnswer)question.Answer;
                 if (question.CoinChoices is not null)
                 {
@@ -438,6 +482,18 @@ public sealed class ExercisesTests
             Assert.AreEqual(dividend / divisor, answer.Quotient);
             Assert.AreEqual(dividend % divisor, answer.Remainder);
         }
+
+    }
+
+    [TestMethod]
+    public void AnalogueClockAcceptsBothTwelveAndTwentyFourHourTimes()
+    {
+        Assert.AreEqual(AnswerResult.Correct, new TimeAnswer(3, 30).Check("03:30"));
+        Assert.AreEqual(AnswerResult.Correct, new TimeAnswer(3, 30).Check("15:30"));
+        Assert.AreEqual(AnswerResult.Correct, new TimeAnswer(12, 0).Check("00:00"));
+        Assert.AreEqual(AnswerResult.Correct, new TimeAnswer(12, 0).Check("12:00"));
+        Assert.AreEqual(AnswerResult.Incorrect, new TimeAnswer(3, 30).Check("15:31"));
+        Assert.AreEqual(AnswerResult.Invalid, new TimeAnswer(3, 30).Check("24:30"));
     }
 
     /// <summary>
@@ -594,11 +650,11 @@ public sealed class ExercisesTests
     {
         var random = new Random(136);
         var dutch = CultureInfo.GetCultureInfo("nl-NL");
-        var calendar = Exercises.ForGroup(3).Single(item => item.Kind == ExerciseKind.Calendar);
+        var calendar = Exercises.ForGroup(5).Single(item => item.Kind == ExerciseKind.Calendar);
         var observedYears = new HashSet<int>();
         for (var i = 0; i < 1000; i++)
         {
-            var question = Exercises.Create(3, 1, calendar, random);
+            var question = Exercises.Create(5, 1, calendar, random);
             var match = Regex.Match(question.Prompt, @"^Hoeveel dagen heeft (\w+) (202[45])\?$");
             if (!match.Success)
             {
@@ -622,11 +678,11 @@ public sealed class ExercisesTests
     public void CalendarSelectionsMatchMonthAndYearLengths()
     {
         var observed = new HashSet<string>();
-        var calendar = Exercises.ForGroup(3).Single(item => item.Kind == ExerciseKind.Calendar);
+        var calendar = Exercises.ForGroup(5).Single(item => item.Kind == ExerciseKind.Calendar);
         for (var seed = 0; seed < 1000; seed++)
         {
-            var nl = Exercises.Create(3, 1, calendar, new Random(seed));
-            var en = Exercises.Create(3, 1, calendar, new Random(seed), english: true);
+            var nl = Exercises.Create(5, 1, calendar, new Random(seed));
+            var en = Exercises.Create(5, 1, calendar, new Random(seed), english: true);
             if (nl.SelectionOptions is null)
             {
                 continue;

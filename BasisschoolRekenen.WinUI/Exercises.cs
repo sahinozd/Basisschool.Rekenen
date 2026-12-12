@@ -40,7 +40,23 @@ public enum ExerciseKind
     DivisionToFraction,
     CommonDenominator,
     FractionMath,
-    Percent
+    Percent,
+    WordProblem,
+    NumberLine,
+    CompareOrder,
+    Shapes,
+    Symmetry,
+    PracticalMeasure,
+    Perimeter,
+    Area,
+    Volume,
+    Temperature,
+    MapsScale,
+    Ratios,
+    Speed,
+    Graphs,
+    Budget,
+    CriticalReasoning
 }
 
 public sealed record Exercise(ExerciseKind Kind, string Name, string Category, string Icon, int MinimumGroup)
@@ -190,9 +206,23 @@ public sealed record TimeAnswer(int Hour, int Minute) : AnswerRule
             return spokenHour == Hour && spokenMinute == Minute ? AnswerResult.Correct : AnswerResult.Incorrect;
         }
 
-        var match = Regex.Match(text.Trim(), @"^(\d{1,2}):(\d{2})$");
-        if (!match.Success || !int.TryParse(match.Groups[1].Value, out var hour) ||
-            !int.TryParse(match.Groups[2].Value, out var minute) || hour > 23 || minute > 59)
+        if (!ClockWords.TryReadDigital(text, out var hour, out var minute))
+        {
+            return AnswerResult.Invalid;
+        }
+
+        var clockHour = (hour + 11) % 12 + 1;
+        return clockHour == Hour && minute == Minute ? AnswerResult.Correct : AnswerResult.Incorrect;
+    }
+}
+
+public sealed record DigitalTimeAnswer(int Hour, int Minute) : AnswerRule
+{
+    public override string Example => $"{Hour:00}:{Minute:00}";
+
+    public override AnswerResult Check(string text)
+    {
+        if (!ClockWords.TryReadDigital(text, out var hour, out var minute))
         {
             return AnswerResult.Invalid;
         }
@@ -277,9 +307,27 @@ public sealed record SelectionAnswer(IReadOnlyList<string> CorrectValues, IReadO
 
 // Label is consumed by the WinUI project; this file is also linked into the tests.
 // ReSharper disable once NotAccessedPositionalProperty.Global
-public sealed record SelectionOption(string Value, string Label);
+public enum ShapeDiagram
+{
+    Triangle, Square, Rectangle, Circle, Cube, Pyramid, Cylinder, Sphere
+}
+
+public sealed record MirrorDiagram(IReadOnlyList<string> Rows, bool HorizontalAxis);
+
+public sealed record SelectionOption(
+    string Value, string Label, ShapeDiagram? Shape = null, MirrorDiagram? Mirror = null);
 
 public sealed record CalculationOperands(int Left, int Right);
+
+public sealed record RulerDiagram(int Start, int End, string Unit);
+
+public sealed record RectangleGridDiagram(decimal Length, decimal Width, string Unit);
+
+public enum MapPlaceKind { Park, Library, School, Shop }
+
+public sealed record MapPlace(MapPlaceKind Kind, int Row, int Column);
+
+public sealed record MapDiagram(IReadOnlyList<MapPlace> Places);
 
 public sealed record PlaceValueAnswer(int Value) : AnswerRule
 {
@@ -450,7 +498,10 @@ public sealed record ExerciseQuestion(
     IReadOnlyList<ClockChoice>? ClockChoices = null,
     IReadOnlyList<int>? CoinChoices = null,
     IReadOnlyList<SelectionOption>? SelectionOptions = null,
-    CalculationOperands? Operands = null);
+    CalculationOperands? Operands = null,
+    RulerDiagram? Ruler = null,
+    RectangleGridDiagram? RectangleGrid = null,
+    MapDiagram? Map = null);
 
 public sealed record ClockChoice(int Hour, int Minute)
 {
@@ -465,7 +516,8 @@ public static class Exercises
         new(ExerciseKind.Subtract, "Aftrekken", "Getallen", "−", 3),
         new(ExerciseKind.AddTens, "Tientallen optellen", "Getallen", "＋", 4),
         new(ExerciseKind.SubtractFromTens, "Aftrekken van tientallen", "Getallen", "−", 4),
-        new(ExerciseKind.PlaceValue, "Tientallen en eenheden", "Getallen", "🔢", 3),
+        new(ExerciseKind.PlaceValue, "Plaatswaarde", "Getallen", "🔢", 3),
+        new(ExerciseKind.WordProblem, "Verhaalsommen", "Verhalen", "📖", 3),
         new(ExerciseKind.Clock, "Klokkijken", "Tijd", "🕒", 3),
         new(ExerciseKind.Calendar, "Kalender en tijd", "Tijd", "📅", 3),
         new(ExerciseKind.CoinValue, "Geld herkennen", "Geld", "🪙", 3),
@@ -496,7 +548,22 @@ public static class Exercises
         new(ExerciseKind.DivisionToFraction, "Deling naar breuk", "Breuken", "◔", 6),
         new(ExerciseKind.CommonDenominator, "Gelijknamig maken", "Breuken", "◔", 6),
         new(ExerciseKind.FractionMath, "Rekenen met breuken", "Breuken", "◔", 6),
-        new(ExerciseKind.Percent, "Procenten", "Procenten", "%", 7)
+        new(ExerciseKind.Percent, "Procenten", "Procenten", "%", 7),
+        new(ExerciseKind.NumberLine, "Getallenlijn", "Getallen", "↔", 3),
+        new(ExerciseKind.CompareOrder, "Vergelijken en ordenen", "Getallen", "↕", 3),
+        new(ExerciseKind.Shapes, "Vormen", "Meetkunde", "△", 3),
+        new(ExerciseKind.Symmetry, "Spiegelen en symmetrie", "Meetkunde", "◐", 3),
+        new(ExerciseKind.PracticalMeasure, "Meten met een liniaal", "Meten", "📏", 3),
+        new(ExerciseKind.Perimeter, "Omtrek", "Meten", "▱", 5),
+        new(ExerciseKind.Area, "Oppervlakte", "Meten", "▦", 5),
+        new(ExerciseKind.Volume, "Inhoud", "Meten", "▣", 5),
+        new(ExerciseKind.Temperature, "Temperatuur", "Meten", "🌡", 5),
+        new(ExerciseKind.MapsScale, "Plattegronden en schaal", "Meetkunde", "🗺", 5),
+        new(ExerciseKind.Ratios, "Verhoudingstabellen", "Verhoudingen", "∶", 7),
+        new(ExerciseKind.Speed, "Snelheid", "Meten", "🚲", 7),
+        new(ExerciseKind.Graphs, "Grafieken en tabellen", "Gegevens", "▥", 7),
+        new(ExerciseKind.Budget, "Budgetteren", "Geld", "💰", 7),
+        new(ExerciseKind.CriticalReasoning, "Kritisch redeneren", "Verhalen", "💡", 7)
     ];
 
     /// <summary>
@@ -568,6 +635,22 @@ public static class Exercises
             return (cents / 100m).ToString("0.00", CultureInfo.GetCultureInfo(english ? "en-US" : "nl-NL"));
         }
 
+        string UnitName(string symbol)
+        {
+            return symbol switch
+            {
+                "km" => L("kilometer", "kilometre"),
+                "m" => L("meter", "metre"),
+                "dm" => L("decimeter", "decimetre"),
+                "cm" => L("centimeter", "centimetre"),
+                "mm" => L("millimeter", "millimetre"),
+                "kg" => L("kilogram", "kilogram"),
+                "g" => L("gram", "gram"),
+                "mg" => L("milligram", "milligram"),
+                _ => throw new ArgumentOutOfRangeException(nameof(symbol))
+            };
+        }
+
         ExerciseQuestion Number(string prompt, decimal answer, string hint)
         {
             return new ExerciseQuestion(prompt, L("Vul je antwoord in.", "Enter your answer."), hint,
@@ -597,8 +680,8 @@ public static class Exercises
         {
             case ExerciseKind.Add:
             case ExerciseKind.WrittenAdd:
-                a = r.Next(max + 1);
-                b = r.Next(max - a + 1);
+                a = group < 5 ? r.Next(max + 1) : r.Next(max / 5, max * 3 / 4 + 1);
+                b = group < 5 ? r.Next(max - a + 1) : r.Next(max / 10, max - a + 1);
                 if (exercise.Kind == ExerciseKind.WrittenAdd)
                 {
                     return Written(a, b, "+", a + b,
@@ -609,8 +692,8 @@ public static class Exercises
                     L("Tel eerst de tientallen en dan de eenheden bij elkaar.", "Add the tens first, then the ones."));
             case ExerciseKind.Subtract:
             case ExerciseKind.WrittenSubtract:
-                a = r.Next(max + 1);
-                b = r.Next(a + 1);
+                a = group < 5 ? r.Next(max + 1) : r.Next(max / 5, max + 1);
+                b = group < 5 ? r.Next(a + 1) : r.Next(max / 10, a);
                 if (exercise.Kind == ExerciseKind.WrittenSubtract)
                 {
                     return Written(a, b, "−", a - b,
@@ -621,28 +704,29 @@ public static class Exercises
                 return Number($"{a} − {b} = ?", a - b,
                     L("Je kunt terugtellen of aanvullen.", "You can count backwards or count up."));
             case ExerciseKind.AddTens:
-                a = r.Next(1, level == 1 ? 6 : 11) * 10;
-                b = r.Next(1, level == 1 ? 6 : 11) * 10;
+                var minTens = group switch { <= 4 => 1, 5 => 3, 6 => 6, 7 => 10, _ => 20 };
+                var maxTens = group switch { <= 4 => 10, 5 => 50, 6 => 100, 7 => 200, _ => 500 };
+                maxTens = minTens + (maxTens - minTens) * level / 3;
+                a = r.Next(minTens, maxTens + 1) * 10;
+                b = r.Next(minTens, maxTens + 1) * 10;
                 return Number($"{a} + {b} = ?", a + b,
                     L("Tel eerst de tientallen en zet er daarna een nul achter.",
                         "Add the tens first, then put a zero after the result."));
             case ExerciseKind.SubtractFromTens:
-                a = r.Next(1, level == 1 ? 6 : 11) * 10;
-                b = r.Next(1, 10);
+                minTens = group switch { <= 4 => 1, 5 => 3, 6 => 6, 7 => 10, _ => 20 };
+                maxTens = group switch { <= 4 => 10, 5 => 50, 6 => 100, 7 => 200, _ => 500 };
+                maxTens = minTens + (maxTens - minTens) * level / 3;
+                a = r.Next(minTens, maxTens + 1) * 10;
+                b = group <= 4 ? r.Next(1, 10) : r.Next(11, Math.Min(a - 1, maxTens * 5) + 1);
                 return Number($"{a} − {b} = ?", a - b,
                     L("Tel vanaf het tweede getal verder tot het tiental.",
                         "Count up from the second number to the multiple of ten."));
             case ExerciseKind.PlaceValue:
-                a = r.Next(1, 10) * 10 + r.Next(1, 10);
-                if (group > 3)
-                {
-                    a += r.Next(1, 10) * 100;
-                }
-
+                var placeMinimum = group switch { <= 4 => 10, 5 => 100, 6 => 1000, 7 => 10000, _ => 100000 };
+                var placeMaximum = placeMinimum + (placeMinimum * 9 - 1) * level / 3;
+                a = r.Next(placeMinimum, placeMaximum + 1);
                 return new ExerciseQuestion(
-                    L(
-                        $"Splits {a} in {(group == 3 ? "tientallen en eenheden" : "honderdtallen, tientallen en eenheden")}.",
-                        $"Split {a} into {(group == 3 ? "tens and ones" : "hundreds, tens and ones")}."),
+                    L($"Splits {a} in plaatswaarden.", $"Split {a} into place values."),
                     L("Schrijf bijvoorbeeld 40 + 2.", "For example, write 40 + 2."),
                     L("Kijk wat elk cijfer waard is op zijn plaats.", "Look at the value of each digit in its place."),
                     new PlaceValueAnswer(a));
@@ -652,19 +736,42 @@ public static class Exercises
                 return Number($"{a} × {b} = ?", a * b,
                     L($"Denk aan {b} groepjes van {a}.", $"Think of {b} groups of {a}."));
             case ExerciseKind.Multiply:
-                a = Table(group, level, r);
-                b = r.Next(1, level == 1 ? 6 : 11);
+                if (group == 4)
+                {
+                    a = Table(group, level, r);
+                    b = r.Next(1, level == 1 ? 6 : 11);
+                }
+                else
+                {
+                    var minimum = group switch { 5 => 10, 6 => 20, 7 => 25, _ => 50 };
+                    var maximum = group switch { 5 => 99, 6 => 199, 7 => 399, _ => 999 };
+                    maximum = minimum + (maximum - minimum) * level / 3;
+                    a = r.Next(minimum, maximum + 1);
+                    b = r.Next(group >= 7 ? 4 : 2, group >= 7 && level > 1 ? 20 : 10);
+                }
                 return Number($"{a} × {b} = ?", a * b,
-                    L($"Denk aan {b} groepjes van {a}.", $"Think of {b} groups of {a}."));
+                    L($"Splits {a} in handige delen en reken elk deel keer {b}.",
+                        $"Split {a} into useful parts and multiply each part by {b}."));
             case ExerciseKind.MultiplyTens:
-                a = r.Next(1, 10) * (level > 1 && r.Next(2) == 0 ? 10 : 1);
-                b = r.Next(1, 10) * (level == 3 && r.Next(2) == 0 ? 100 : 10);
+                if (group == 5)
+                {
+                    a = r.Next(1, 10) * (level > 1 && r.Next(2) == 0 ? 10 : 1);
+                    b = r.Next(1, 10) * (level == 3 && r.Next(2) == 0 ? 100 : 10);
+                }
+                else
+                {
+                    a = r.Next(group == 6 ? 2 : 12, (group == 6 ? 20 : group == 7 ? 35 : 60) + level * 10);
+                    b = r.Next(2, 5 + level * 2) * 10;
+                }
                 return Number($"{a} × {b} = ?", a * b,
                     L("Reken eerst zonder de nullen en zet ze daarna weer achter het antwoord.",
                         "Multiply without the zeros first, then add them to the answer."));
             case ExerciseKind.WrittenMultiply:
-                a = r.Next(10, level == 1 ? 100 : 1000);
-                b = r.Next(2, level == 1 ? 10 : 30);
+                var writtenMinimum = group switch { 5 => 10, 6 => 100, 7 => 200, _ => 500 };
+                var writtenMaximum = group switch { 5 => 999, 6 => 1999, 7 => 3999, _ => 9999 };
+                writtenMaximum = writtenMinimum + (writtenMaximum - writtenMinimum) * level / 3;
+                a = r.Next(writtenMinimum, writtenMaximum + 1);
+                b = r.Next(group >= 7 ? 10 : 2, group >= 7 ? 100 : level == 1 ? 10 : 30);
                 return Written(a, b, "×", a * b,
                         L("Reken per cijfer en tel de tussenantwoorden op.",
                             "Calculate one digit at a time and add the partial results.")) with
@@ -674,14 +781,29 @@ public static class Exercises
                         Operands = new CalculationOperands(a, b)
                     };
             case ExerciseKind.Divide:
-                b = Table(group, level, r);
-                a = r.Next(1, level == 1 ? 6 : 11);
+                if (group == 4)
+                {
+                    b = Table(group, level, r);
+                    a = r.Next(1, level == 1 ? 6 : 11);
+                }
+                else
+                {
+                    var minimum = group switch { 5 => 8, 6 => 12, 7 => 20, _ => 25 };
+                    var maximum = group switch { 5 => 70, 6 => 100, 7 => 150, _ => 250 };
+                    maximum = minimum + (maximum - minimum) * level / 3;
+                    b = r.Next(group == 8 ? 4 : 2, group switch { 5 => 10, 6 => 13, 7 => 16, _ => 21 });
+                    a = r.Next(minimum, maximum + 1);
+                }
                 return Number($"{a * b} ÷ {b} = ?", a,
-                    L($"Welke tafel van {b} geeft {a * b}?", $"What multiple of {b} equals {a * b}?"));
+                    L($"Splits {a * b} in getallen die je handig door {b} kunt delen.",
+                        $"Split {a * b} into numbers that are easy to divide by {b}."));
             case ExerciseKind.Remainder:
             case ExerciseKind.LongDivision:
-                b = r.Next(2, 10);
-                var quotient = r.Next(2, level == 1 ? 12 : 100);
+                b = r.Next(group == 8 ? 4 : 2, group switch { 5 => 10, 6 => 13, 7 => 16, _ => 21 });
+                var quotientMinimum = group switch { 5 => 2, 6 => 10, 7 => 15, _ => 25 };
+                var quotientMaximum = group switch { 5 => 60, 6 => 100, 7 => 150, _ => 250 };
+                quotientMaximum = quotientMinimum + (quotientMaximum - quotientMinimum) * level / 3;
+                var quotient = r.Next(quotientMinimum, quotientMaximum + 1);
                 var remainder = r.Next(1, b);
                 a = quotient * b + remainder;
                 return new ExerciseQuestion($"{a} ÷ {b} = ?", exercise.Kind == ExerciseKind.LongDivision
@@ -722,6 +844,69 @@ public static class Exercises
                         "Look at the minute hand first, then the hour hand."),
                     new TimeAnswer(clockHour, b), ClockChoices: shuffled);
             case ExerciseKind.Calendar:
+                if (group <= 4)
+                {
+                    if (r.Next(3) == 0)
+                    {
+                        var weeks = group == 3 ? 2 : r.Next(2, level + 6);
+                        return Number(
+                            L($"Hoeveel dagen zijn {weeks} weken?", $"How many days are in {weeks} weeks?"),
+                            weeks * 7,
+                            L("Een week heeft 7 dagen.", "A week has 7 days."));
+                    }
+
+                    (string Prompt, int Answer, string Hint)[] basicCalendar =
+                    [
+                        (L("Hoeveel dagen heeft een week?", "How many days are in a week?"), 7,
+                            L("Denk aan maandag tot en met zondag.", "Think of Monday through Sunday.")),
+                        (L("Hoeveel maanden heeft een jaar?", "How many months are in a year?"), 12,
+                            L("Denk aan januari tot en met december.", "Think of January through December.")),
+                        (L("Hoeveel uren zijn een dag?", "How many hours are in a day?"), 24,
+                            L("Een dag en een nacht samen zijn 24 uur.", "A day and night together are 24 hours.")),
+                        (L("Hoeveel minuten heeft een uur?", "How many minutes are in an hour?"), 60,
+                            L("Kijk naar de lange wijzer van de klok.", "Look at the long hand of the clock.")),
+                        (L("Hoeveel minuten zijn een half uur?", "How many minutes are in half an hour?"), 30,
+                            L("Een heel uur heeft 60 minuten.", "A whole hour has 60 minutes.")),
+                        (L("Hoeveel minuten zijn een kwartier?", "How many minutes are in a quarter of an hour?"), 15,
+                            L("Verdeel een uur in vier gelijke stukken.", "Divide an hour into four equal parts."))
+                    ];
+                    var basicCount = group == 4 ? basicCalendar.Length : level switch { 1 => 3, 2 => 5, _ => 6 };
+                    var basic = basicCalendar[r.Next(basicCount)];
+                    return Number(basic.Prompt, basic.Answer, basic.Hint);
+                }
+
+                if (group >= 7 && r.Next(3) == 0)
+                {
+                    var start = group == 8 && level >= 2 ? r.Next(0, 24 * 60) : r.Next(6 * 60, 21 * 60);
+                    var duration = 15 + r.Next(1, 13 + level * 6) * 5;
+                    var arrival = (start + duration) % (24 * 60);
+                    return new ExerciseQuestion(
+                        L($"Een trein vertrekt om {start / 60:00}:{start % 60:00} en rijdt {duration} minuten. Hoe laat komt de trein aan?",
+                            $"A train leaves at {start / 60:00}:{start % 60:00} and travels for {duration} minutes. What time does it arrive?"),
+                        L("Vul de tijd in met uren en minuten, bijvoorbeeld 14:35.",
+                            "Enter the time in hours and minutes, for example 14:35."),
+                        L("Tel de reistijd bij de vertrektijd op. Na 23:59 begint een nieuwe dag.",
+                            "Add the travel time to the departure time. A new day starts after 23:59."),
+                        new DigitalTimeAnswer(arrival / 60, arrival % 60));
+                }
+
+                if (group >= 5 && r.Next(2) == 0)
+                {
+                    var minuteStep = group == 5 ? 15 : group == 6 ? 5 : 1;
+                    var start = 8 * 60 + r.Next(9 * 60 / minuteStep) * minuteStep;
+                    var duration = 30 + r.Next(1, (group >= 7 ? 120 : 60) / minuteStep + level + 1) * minuteStep;
+                    var end = start + duration;
+                    var pause = group >= 7 ? r.Next(1, 7) * 5 : 0;
+                    return Number(pause == 0
+                            ? L($"Een activiteit begint om {start / 60:00}:{start % 60:00} en eindigt om {end / 60:00}:{end % 60:00}. Hoeveel minuten duurt die?",
+                                $"An activity starts at {start / 60:00}:{start % 60:00} and ends at {end / 60:00}:{end % 60:00}. How many minutes does it last?")
+                            : L($"Een activiteit duurt van {start / 60:00}:{start % 60:00} tot {end / 60:00}:{end % 60:00}, met {pause} minuten pauze. Hoeveel minuten wordt er zonder pauze gewerkt?",
+                                $"An activity runs from {start / 60:00}:{start % 60:00} to {end / 60:00}:{end % 60:00}, including a {pause}-minute break. How many minutes are spent working without the break?"),
+                        duration - pause,
+                        L("Bereken eerst de tijd tussen het begin en het einde. Trek een eventuele pauze af.",
+                            "First find the time between the start and end. Subtract any break."));
+                }
+
                 if (r.Next(5) == 0)
                 {
                     var kind = r.Next(4);
@@ -817,7 +1002,8 @@ public static class Exercises
             case ExerciseKind.Pay:
                 int[] denominations = group switch
                 {
-                    3 => [1, 2, 5, 10, 20],
+                    3 when level == 1 => [100, 200, 500, 1000],
+                    3 => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000],
                     4 => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000],
                     _ => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000]
                 };
@@ -854,18 +1040,23 @@ public static class Exercises
                     L("100 cent is samen 1 euro.", "100 cents make 1 euro."), new NumberAnswer(cents / 100m),
                     Coins: coins);
             case ExerciseKind.MoneyMath:
-                a = r.Next(1, 1000);
-                b = r.Next(a + 1);
+                a = r.Next(group == 5 ? 500 : 2000, group switch { 5 => 2500, 6 => 5000, 7 => 10000, _ => 20000 });
+                b = r.Next(100, a / 2);
+                var secondPrice = r.Next(100, a - b);
                 return new ExerciseQuestion(
-                    L($"Je hebt € {Euro(a)} en betaalt € {Euro(b)}. Hoeveel euro houd je over?",
-                        $"You have € {Euro(a)} and pay € {Euro(b)}. How many euros are left?"),
+                    L($"Je hebt € {Euro(a)}. Je koopt iets van € {Euro(b)} en iets van € {Euro(secondPrice)}. Hoeveel euro houd je over?",
+                        $"You have € {Euro(a)}. You buy one item for € {Euro(b)} and another for € {Euro(secondPrice)}. How many euros are left?"),
                     L("Vul een bedrag in euro in.", "Enter an amount in euros."),
-                    L("Reken de euro's en centen uit elkaar.", "Calculate the euros and cents separately."),
-                    new NumberAnswer((a - b) / 100m));
+                    L("Tel eerst de prijzen op en trek ze af van het bedrag dat je hebt.",
+                        "Add the prices first, then subtract them from the amount you have."),
+                    new NumberAnswer((a - b - secondPrice) / 100m));
             case ExerciseKind.DecimalAdd:
             case ExerciseKind.DecimalSubtract:
-                a = r.Next(100, 10000);
-                b = r.Next(a + 1);
+                var decimalMinimum = group == 6 ? 100 : group == 7 ? 1000 : 5000;
+                var decimalMaximum = group == 6 ? 10000 : group == 7 ? 50000 : 200000;
+                decimalMaximum = decimalMinimum + (decimalMaximum - decimalMinimum) * level / 3;
+                a = r.Next(decimalMinimum, decimalMaximum + 1);
+                b = r.Next(decimalMinimum / 2, a);
                 var left = a / 100m;
                 var right = b / 100m;
                 var add = exercise.Kind == ExerciseKind.DecimalAdd;
@@ -879,17 +1070,36 @@ public static class Exercises
                         right.ToString("0.00", CultureInfo.GetCultureInfo(english ? "en-US" : "nl-NL")),
                         add ? "+" : "−"));
             case ExerciseKind.DecimalMultiply:
-                a = r.Next(1, 100);
-                b = new[] { 10, 100, 1000 }[level - 1];
-                x = a / 10m;
+                if (group >= 6 && r.Next(3) < level)
+                {
+                    a = r.Next(101, group >= 7 ? 10000 : 3000);
+                    b = r.Next(2, 10);
+                    x = a / 100m;
+                }
+                else
+                {
+                    a = r.Next(1, 100);
+                    b = new[] { 10, 100, 1000 }[level - 1];
+                    x = a / 10m;
+                }
                 return Number($"{Dutch(x)} × {b} = ?", x * b,
                     L("Denk na over de plaats van de komma.", "Think about the position of the decimal point."));
             case ExerciseKind.DecimalDivide:
-                a = r.Next(1, 100);
-                b = new[] { 10, 100, 1000 }[level - 1];
-                x = a / 10m;
+                if (group >= 6 && r.Next(3) < level)
+                {
+                    a = r.Next(101, group >= 7 ? 10000 : 3000);
+                    b = r.Next(2, 10);
+                    x = a * b / 100m;
+                }
+                else
+                {
+                    a = r.Next(1, 100);
+                    b = new[] { 10, 100, 1000 }[level - 1];
+                    x = a / 10m;
+                }
                 return Number($"{Dutch(x)} ÷ {b} = ?", x / b,
-                    L("Denk na over de plaats van de komma.", "Think about the position of the decimal point."));
+                    L("Splits het getal in handige delen en controleer met vermenigvuldigen.",
+                        "Split the number into useful parts and check by multiplying."));
             case ExerciseKind.DecimalRound:
                 a = r.Next(100, 9999);
                 x = a / 100m;
@@ -900,6 +1110,22 @@ public static class Exercises
                         "Look at the second decimal digit. If it is 5 or more, round up."));
             case ExerciseKind.Length:
             case ExerciseKind.Weight:
+                if (exercise.Kind == ExerciseKind.Weight && group == 4)
+                {
+                    a = r.Next(1, level * 3 + 2);
+                    b = r.Next(1, level * 3 + 2);
+                    return Number(
+                        L($"Een tas weegt {a} kg en een doos {b} kg. Hoeveel kg wegen ze samen?",
+                            $"A bag weighs {a} kg and a box weighs {b} kg. How many kg do they weigh together?"),
+                        a + b,
+                        L("Tel de gewichten in kilogram bij elkaar op.",
+                            "Add the weights in kilograms.")) with
+                    {
+                        Instruction = L("Vul je antwoord in. kg = kilogram.",
+                            "Enter your answer. kg = kilogram.")
+                    };
+                }
+
                 var conversions = exercise.Kind == ExerciseKind.Length
                     ? new (string From, string To, decimal Factor)[]
                     {
@@ -914,20 +1140,36 @@ public static class Exercises
                     };
                 var conversionCount =
                     level == 1 ? 1 : level == 2 ? Math.Min(4, conversions.Length) : conversions.Length;
-                var conversion = conversions[r.Next(conversionCount)];
-                a = r.Next(1, level == 1 ? 10 : 30);
+                if (exercise.Kind == ExerciseKind.Weight && group < 7)
+                {
+                    conversionCount = Math.Min(conversionCount, 2);
+                }
+
+                var conversion = group == 4
+                    ? conversions[level == 1 || r.Next(2) == 0 ? 0 : 2]
+                    : conversions[r.Next(conversionCount)];
+                a = r.Next(1, group == 4 || level == 1 ? 10 : 30);
                 return Number(
                     L($"Hoeveel {conversion.To} is {a} {conversion.From}?",
                         $"How many {conversion.To} are in {a} {conversion.From}?"),
                     a * conversion.Factor,
                     L($"1 {conversion.From} is {Dutch(conversion.Factor)} {conversion.To}.",
-                        $"1 {conversion.From} is {Dutch(conversion.Factor)} {conversion.To}."));
+                        $"1 {conversion.From} is {Dutch(conversion.Factor)} {conversion.To}.")) with
+                {
+                    Instruction = L(
+                        $"Vul je antwoord in. {conversion.From} = {UnitName(conversion.From)}; {conversion.To} = {UnitName(conversion.To)}.",
+                        $"Enter your answer. {conversion.From} = {UnitName(conversion.From)}; {conversion.To} = {UnitName(conversion.To)}.")
+                };
             case ExerciseKind.DecimalToFraction:
-                a = r.Next(1, 10);
-                return Fraction(L($"Schrijf {Dutch(a / 10m)} als een breuk.", $"Write {Dutch(a / 10m)} as a fraction."),
-                    a, 10,
-                    L("Het cijfer achter de komma geeft tienden aan.",
-                        "The digit after the decimal point represents tenths."));
+                b = group >= 6 && (group >= 7 || level > 1) ? 100 : 10;
+                a = b == 100 ? r.Next(0, 10) * 10 + r.Next(1, 10) : r.Next(1, 10);
+                return Fraction(L($"Schrijf {Dutch((decimal)a / b)} als een breuk.", $"Write {Dutch((decimal)a / b)} as a fraction."),
+                    a, b,
+                    b == 10
+                        ? L("Het cijfer achter de komma geeft tienden aan.",
+                            "The digit after the decimal point represents tenths.")
+                        : L("Twee cijfers achter de komma geven honderdsten aan.",
+                            "Two decimal places represent hundredths."));
             case ExerciseKind.WholeToFraction:
                 a = r.Next(1, 10);
                 b = r.Next(2, 11);
@@ -974,11 +1216,12 @@ public static class Exercises
                     L("Zoek een getal dat in beide tafels voorkomt.", "Find a number in both multiplication tables."),
                     new CommonDenominatorAnswer(n1, d1, n2, d2));
             case ExerciseKind.FractionMath:
-                var denominator1 = r.Next(2, 10);
-                var denominator2 = r.Next(2, 10);
+                var denominatorLimit = group switch { 6 => 10, 7 => 13, _ => 16 };
+                var denominator1 = r.Next(2, denominatorLimit);
+                var denominator2 = group == 6 ? denominator1 : r.Next(2, denominatorLimit);
                 var numerator1 = r.Next(1, denominator1);
                 var numerator2 = r.Next(1, denominator2);
-                var operation = r.Next(4);
+                var operation = r.Next(group == 6 ? 2 : 4);
                 if (operation == 1 && numerator1 * denominator2 < numerator2 * denominator1)
                 {
                     (numerator1, numerator2) = (numerator2, numerator1);
@@ -1003,13 +1246,146 @@ public static class Exercises
                             "Dividing by a fraction is multiplying by its reciprocal."))
                 };
             case ExerciseKind.Percent:
-                b = new[] { 10, 25, 50, 75 }[r.Next(4)];
-                a = r.Next(1, 11) * 100;
+                int[] percentages = (group, level) switch
+                {
+                    (7, 1) => [10, 25, 50],
+                    (7, _) => [5, 10, 15, 20, 25, 50, 75],
+                    (8, 1) => [5, 10, 20, 25, 50, 75],
+                    _ => [5, 12, 15, 20, 25, 40, 60, 75, 125]
+                };
+                b = percentages[r.Next(percentages.Length)];
+                a = r.Next(group == 7 ? 2 : 5, (group == 7 ? 10 : 20) + level * 10 + 1) * 20;
                 return Number(L($"Hoeveel is {b}% van {a}?", $"What is {b}% of {a}?"), a * b / 100m,
                     L("1% is één honderdste deel.", "1% is one hundredth."));
+            case ExerciseKind.WordProblem:
+                return WordProblem(group, level, r, english);
+            case ExerciseKind.NumberLine:
+            case ExerciseKind.CompareOrder:
+            case ExerciseKind.Shapes:
+            case ExerciseKind.Symmetry:
+            case ExerciseKind.PracticalMeasure:
+                return FoundationExercises.Create(exercise.Kind, group, level, r, english);
+            case ExerciseKind.Perimeter:
+            case ExerciseKind.Area:
+            case ExerciseKind.Volume:
+            case ExerciseKind.Temperature:
+            case ExerciseKind.MapsScale:
+                return MeasurementExercises.Create(exercise.Kind, group, level, r, english);
+            case ExerciseKind.Ratios:
+            case ExerciseKind.Speed:
+            case ExerciseKind.Graphs:
+            case ExerciseKind.Budget:
+            case ExerciseKind.CriticalReasoning:
+                return AppliedExercises.Create(exercise.Kind, group, level, r, english);
             default:
                 throw new ArgumentOutOfRangeException(nameof(exercise));
         }
+    }
+
+    private static ExerciseQuestion WordProblem(int group, int level, Random random, bool english)
+    {
+        string L(string dutch, string translated) => english ? translated : dutch;
+        string Euro(int cents) => (cents / 100m).ToString("0.00",
+            CultureInfo.GetCultureInfo(english ? "en-US" : "nl-NL"));
+        ExerciseQuestion Question(string dutch, string translated, decimal answer, string hint, string englishHint) =>
+            new(L(dutch, translated), L("Vul je antwoord in.", "Enter your answer."), L(hint, englishHint),
+                new NumberAnswer(answer));
+
+        var type = random.Next(3);
+        if (group == 3)
+        {
+            var limit = 5 + level * 5;
+            var first = random.Next(3, limit / 2 + 1);
+            var extra = random.Next(2, limit - first + 1);
+            var removed = random.Next(1, first + extra);
+            return type switch
+            {
+                0 => Question($"Op een plank staan {first} boeken. Er komen {extra} boeken bij. Hoeveel boeken staan er nu?",
+                    $"There are {first} books on a shelf. {extra} more books are added. How many books are there now?",
+                    first + extra, "Tel de boeken bij elkaar op.", "Add the books together."),
+                1 => Question($"Er liggen {first + extra} potloden. Je deelt er {removed} uit. Hoeveel blijven er liggen?",
+                    $"There are {first + extra} pencils. {removed} are handed out. How many are left?",
+                    first + extra - removed, "Haal de uitgedeelde potloden van het totaal af.",
+                    "Subtract the pencils handed out from the total."),
+                _ => Question($"In een doos zitten {first} knikkers. Er komen {extra} bij en daarna haal je er {removed} uit. Hoeveel zitten er nu in?",
+                    $"A box contains {first} marbles. {extra} are added and then {removed} are taken out. How many are in the box now?",
+                    first + extra - removed, "Tel eerst de nieuwe knikkers erbij en haal daarna de andere eraf.",
+                    "Add the new marbles first, then subtract the ones taken out.")
+            };
+        }
+
+        if (group == 4)
+        {
+            var count = random.Next(2, 5 + level * 2);
+            var perGroup = random.Next(2, level == 1 ? 6 : 11);
+            var extra = random.Next(2, 6 + level * 3);
+            var first = random.Next(10, 10 + level * 30 - extra + 1);
+            return type switch
+            {
+                0 => Question($"Een klas verzamelt {first} blaadjes en vindt daarna nog {extra}. Hoeveel blaadjes zijn dat samen?",
+                    $"A class collects {first} leaves and then finds {extra} more. How many leaves is that altogether?",
+                    first + extra, "Tel de twee aantallen bij elkaar op.", "Add the two amounts."),
+                1 => Question($"Er zijn {count} bakjes met in elk bakje {perGroup} kralen. Hoeveel kralen zijn er samen?",
+                    $"There are {count} trays with {perGroup} beads in each tray. How many beads are there altogether?",
+                    count * perGroup, "Tel gelijke groepjes of gebruik een tafel.",
+                    "Count equal groups or use a multiplication table."),
+                _ => Question($"Verdeel {count * perGroup} kaartjes eerlijk over {count} kinderen. Hoeveel kaartjes krijgt ieder kind?",
+                    $"Share {count * perGroup} cards equally among {count} children. How many cards does each child get?",
+                    perGroup, "Zoek welk getal keer het aantal kinderen het totaal geeft.",
+                    "Find the number that gives the total when multiplied by the number of children.")
+            };
+        }
+
+        if (group <= 6)
+        {
+            var packages = random.Next(group == 5 ? 4 : 8, (group == 5 ? 10 : 20) + level * 5);
+            var perPackage = random.Next(3, group == 5 ? 10 : 16);
+            var used = random.Next(2, packages * perPackage);
+            var budget = random.Next(group == 5 ? 1500 : 3000, (group == 5 ? 3000 : 6000) + level * 1000);
+            var firstPrice = random.Next(100, budget / 3);
+            var secondPrice = random.Next(100, budget - firstPrice);
+            return type switch
+            {
+                0 => Question($"Voor een knutselmiddag zijn er {packages} pakjes met elk {perPackage} vellen papier. Er worden {used} vellen gebruikt. Hoeveel blijven er over?",
+                    $"For a craft afternoon there are {packages} packs of {perPackage} sheets of paper. {used} sheets are used. How many are left?",
+                    packages * perPackage - used, "Bereken eerst hoeveel vellen er zijn en haal de gebruikte vellen eraf.",
+                    "First calculate the total number of sheets, then subtract those used."),
+                1 => Question($"Er zijn {packages * perPackage} stickers. In elk zakje gaan {perPackage} stickers. Hoeveel volle zakjes kun je maken?",
+                    $"There are {packages * perPackage} stickers. Each bag holds {perPackage} stickers. How many full bags can you make?",
+                    packages, "Deel het totale aantal door het aantal per zakje.",
+                    "Divide the total by the number in each bag."),
+                _ => Question($"Je hebt € {Euro(budget)}. Een spel kost € {Euro(firstPrice)} en een boek € {Euro(secondPrice)}. Hoeveel euro houd je over als je beide koopt?",
+                    $"You have € {Euro(budget)}. A game costs € {Euro(firstPrice)} and a book € {Euro(secondPrice)}. How many euros are left if you buy both?",
+                    (budget - firstPrice - secondPrice) / 100m,
+                    "Tel de prijzen op en trek dat bedrag af van je geld.",
+                    "Add the prices and subtract that amount from your money.")
+            };
+        }
+
+        var price = random.Next(group == 7 ? 40 : 80, (group == 7 ? 200 : 400) + level * 50);
+        int[] discounts = group == 7 ? [10, 20, 25, 50] : [12, 15, 20, 35];
+        var discount = discounts[random.Next(discounts.Length)];
+        var denominator = random.Next(3, group == 7 ? 9 : 13);
+        var numerator = random.Next(1, denominator);
+        var total = denominator * random.Next(group == 7 ? 10 : 20, (group == 7 ? 35 : 60) + level * 10);
+        var people = random.Next(3, group == 7 ? 9 : 13);
+        var perPerson = random.Next(2, 5 + level * 2);
+        var otherPeople = random.Next(people + 1, people * 3 + 1);
+        return type switch
+        {
+            0 => Question($"Een fiets kost € {Euro(price * 100)}. Je krijgt {discount}% korting. Hoeveel euro betaal je na de korting?",
+                $"A bicycle costs € {Euro(price * 100)}. You get a {discount}% discount. How many euros do you pay after the discount?",
+                price * (100 - discount) / 100m, "Bereken eerst de korting en trek die af van de prijs.",
+                "Calculate the discount first, then subtract it from the price."),
+            1 => Question($"Een school heeft {total} boeken. Daarvan gaat {numerator}/{denominator} naar een andere school. Hoeveel boeken blijven er?",
+                $"A school has {total} books. It sends {numerator}/{denominator} of them to another school. How many books remain?",
+                total - total / denominator * numerator, "Bereken eerst welk deel weggaat en trek dat af van het totaal.",
+                "First find how many books are sent away, then subtract them from the total."),
+            _ => Question($"Voor {people} kinderen zijn {people * perPerson} kleurpotloden nodig. Hoeveel kleurpotloden zijn nodig voor {otherPeople} kinderen als iedereen evenveel krijgt?",
+                $"For {people} children, {people * perPerson} coloured pencils are needed. How many are needed for {otherPeople} children if everyone gets the same amount?",
+                otherPeople * perPerson, "Bereken eerst hoeveel kleurpotloden één kind krijgt.",
+                "First find how many pencils one child gets.")
+        };
     }
 
     private static string EnglishName(ExerciseKind kind)
@@ -1020,7 +1396,8 @@ public static class Exercises
             ExerciseKind.Subtract => "Subtraction",
             ExerciseKind.AddTens => "Adding tens",
             ExerciseKind.SubtractFromTens => "Subtracting from tens",
-            ExerciseKind.PlaceValue => "Tens and ones",
+            ExerciseKind.PlaceValue => "Place value",
+            ExerciseKind.WordProblem => "Word problems",
             ExerciseKind.Clock => "Reading clocks",
             ExerciseKind.DigitalClock => "Digital clocks",
             ExerciseKind.Calendar => "Calendar and time",
@@ -1052,6 +1429,21 @@ public static class Exercises
             ExerciseKind.CommonDenominator => "Common denominators",
             ExerciseKind.FractionMath => "Fraction calculations",
             ExerciseKind.Percent => "Percentages",
+            ExerciseKind.NumberLine => "Number line",
+            ExerciseKind.CompareOrder => "Comparing and ordering",
+            ExerciseKind.Shapes => "Shapes",
+            ExerciseKind.Symmetry => "Reflection and symmetry",
+            ExerciseKind.PracticalMeasure => "Measuring with a ruler",
+            ExerciseKind.Perimeter => "Perimeter",
+            ExerciseKind.Area => "Area",
+            ExerciseKind.Volume => "Volume and capacity",
+            ExerciseKind.Temperature => "Temperature",
+            ExerciseKind.MapsScale => "Maps and scale",
+            ExerciseKind.Ratios => "Ratio tables",
+            ExerciseKind.Speed => "Speed",
+            ExerciseKind.Graphs => "Charts and tables",
+            ExerciseKind.Budget => "Budgeting",
+            ExerciseKind.CriticalReasoning => "Critical reasoning",
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
     }
@@ -1063,7 +1455,8 @@ public static class Exercises
             "Getallen" => "Numbers", "Tijd" => "Time", "Geld" => "Money",
             "Keer en delen" => "Multiplication and division", "Schriftelijk" => "Written calculations",
             "Meten" => "Measurement", "Kommagetallen" => "Decimals", "Breuken" => "Fractions",
-            "Procenten" => "Percentages",
+            "Procenten" => "Percentages", "Verhalen" => "Stories",
+            "Meetkunde" => "Geometry", "Verhoudingen" => "Ratios", "Gegevens" => "Data",
             _ => throw new ArgumentOutOfRangeException(nameof(category))
         };
     }

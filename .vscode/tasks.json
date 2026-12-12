@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build Basisschool Rekenen (x64)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}\\BasisschoolRekenen.WinUI\\BasisschoolRekenen.WinUI.csproj",
+        "--configuration",
+        "Debug",
+        "--runtime",
+        "win-x64",
+        "-p:Platform=x64",
+        "--output",
+        "${workspaceFolder}\\BasisschoolRekenen.WinUI\\bin\\vscode\\x64"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace BasisschoolRekenen_WinUI;
 
 public static class ClockWords
@@ -91,5 +93,14 @@ public static class ClockWords
 
         hour = minute = 0;
         return false;
+    }
+
+    /// <summary>Reads a 24-hour time written with hours and minutes.</summary>
+    public static bool TryReadDigital(string text, out int hour, out int minute)
+    {
+        hour = minute = 0;
+        var match = Regex.Match(text.Trim(), @"^(\d{1,2}):(\d{2})$");
+        return match.Success && int.TryParse(match.Groups[1].Value, out hour) &&
+               int.TryParse(match.Groups[2].Value, out minute) && hour <= 23 && minute <= 59;
     }
 }

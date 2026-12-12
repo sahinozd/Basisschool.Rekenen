@@ -13,6 +13,7 @@ public sealed partial class LongDivisionPad : StackPanel
 {
     private readonly TextBox _quotient;
     private readonly TextBox _remainder;
+    private readonly CheckBox _alignWholeNumbers;
 
     /// <summary>
     /// Creates a long division layout with answer, remainder and optional working fields.
@@ -20,7 +21,8 @@ public sealed partial class LongDivisionPad : StackPanel
     /// <param name="dividend">The nonnegative number being divided.</param>
     /// <param name="divisor">The positive number used as the divisor.</param>
     /// <param name="english">Whether to use English labels instead of Dutch.</param>
-    public LongDivisionPad(int dividend, int divisor, bool english)
+    /// <param name="alignWholeNumbers">Whether working is aligned to the whole dividend.</param>
+    public LongDivisionPad(int dividend, int divisor, bool english, bool alignWholeNumbers = true)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(dividend);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(divisor);
@@ -30,6 +32,15 @@ public sealed partial class LongDivisionPad : StackPanel
         const double digitWidth = 48;
         Spacing = 4;
         HorizontalAlignment = HorizontalAlignment.Stretch;
+
+        _alignWholeNumbers = new CheckBox
+        {
+            Content = english ? "Align working with the whole number" : "Lijn tussenstappen uit op het hele getal",
+            IsChecked = alignWholeNumbers
+        };
+        _alignWholeNumbers.Checked += (_, _) => AlignmentChanged?.Invoke(this, EventArgs.Empty);
+        _alignWholeNumbers.Unchecked += (_, _) => AlignmentChanged?.Invoke(this, EventArgs.Empty);
+        Children.Add(_alignWholeNumbers);
 
         var grid = new Grid
             { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
@@ -118,7 +129,7 @@ public sealed partial class LongDivisionPad : StackPanel
             var subtract =
                 CreateField(english ? $"Step {i + 1}: subtract (optional)" : $"Stap {i + 1}: aftrekken (optioneel)",
                     workFields.Count + 2);
-            AddWorkField(grid, subtract, step.End, span, digitWidth, true);
+            AddWorkField(grid, subtract, step.End, span, digitWidth, true, _alignWholeNumbers);
             workFields.Add(subtract);
 
             var last = i == steps.Count - 1;
@@ -135,7 +146,7 @@ public sealed partial class LongDivisionPad : StackPanel
                 : english
                     ? $"Step {i + 1}: remainder and bring down (optional)"
                     : $"Stap {i + 1}: rest en naar beneden halen (optioneel)", workFields.Count + 2);
-            AddWorkField(grid, next, end, nextSpan, digitWidth, false);
+            AddWorkField(grid, next, end, nextSpan, digitWidth, false, _alignWholeNumbers);
             workFields.Add(next);
         }
 
@@ -181,6 +192,8 @@ public sealed partial class LongDivisionPad : StackPanel
     }
 
     public string Answer => $"{_quotient.Text};{_remainder.Text}";
+    public bool AlignWholeNumbers => _alignWholeNumbers.IsChecked == true;
+    public event EventHandler? AlignmentChanged;
     public event EventHandler? SubmitRequested;
 
     /// <summary>
@@ -225,7 +238,8 @@ public sealed partial class LongDivisionPad : StackPanel
         return field;
     }
 
-    private static void AddWorkField(Grid grid, TextBox field, int end, int span, double digitWidth, bool subtract)
+    private static void AddWorkField(Grid grid, TextBox field, int end, int span, double digitWidth, bool subtract,
+        CheckBox alignWholeNumbers)
     {
         field.CharacterSpacing = (int)((digitWidth - 14.4) / 24 * 1000);
         // A multiline TextBox does not show the clear button, which would shift the digits.
@@ -240,7 +254,6 @@ public sealed partial class LongDivisionPad : StackPanel
         };
         var overhang = (digitWidth - 14.4) / 2;
         field.Margin = new Thickness(-digitWidth, 0, -overhang, 0);
-        field.MaxLength = Math.Max(2, span);
         var row = grid.RowDefinitions.Count;
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var startColumn = end + 2 - span;
@@ -248,15 +261,17 @@ public sealed partial class LongDivisionPad : StackPanel
         Grid.SetColumn(field, startColumn);
         Grid.SetColumnSpan(field, span);
         grid.Children.Add(field);
+        TextBlock? minus = null;
+        Border? line = null;
         if (subtract)
         {
-            var minus = NumberText("−");
+            minus = NumberText("−");
             minus.HorizontalAlignment = HorizontalAlignment.Right;
             minus.RenderTransform = new TranslateTransform { X = -digitWidth };
             Grid.SetRow(minus, row);
             Grid.SetColumn(minus, startColumn - 1);
             grid.Children.Add(minus);
-            var line = new Border { BorderThickness = new Thickness(0, 0, 0, 1) };
+            line = new Border { BorderThickness = new Thickness(0, 0, 0, 1) };
             line.SetBinding(Border.BorderBrushProperty, new Binding
             {
                 Source = field,
@@ -270,5 +285,28 @@ public sealed partial class LongDivisionPad : StackPanel
             line.IsHitTestVisible = false;
             grid.Children.Add(line);
         }
+
+        void UpdateAlignment()
+        {
+            var digitColumns = grid.ColumnDefinitions.Count - 2;
+            var expandedSpan = Math.Min(digitColumns, Math.Max(span, field.Text.Length));
+            var expandedEnd = alignWholeNumbers.IsChecked == true
+                ? digitColumns
+                : Math.Min(digitColumns, startColumn + expandedSpan - 1);
+            var expandedStart = expandedEnd - expandedSpan + 1;
+            Grid.SetColumn(field, expandedStart);
+            Grid.SetColumnSpan(field, expandedSpan);
+            if (minus is not null && line is not null)
+            {
+                Grid.SetColumn(minus, expandedStart - 1);
+                Grid.SetColumn(line, expandedStart);
+                Grid.SetColumnSpan(line, expandedSpan);
+            }
+        }
+
+        field.TextChanged += (_, _) => UpdateAlignment();
+        alignWholeNumbers.Checked += (_, _) => UpdateAlignment();
+        alignWholeNumbers.Unchecked += (_, _) => UpdateAlignment();
+        UpdateAlignment();
     }
 }

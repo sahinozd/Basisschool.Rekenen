@@ -13,7 +13,14 @@
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
     </Page.Resources>
-    <Grid Background="#FFF1F5F9">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FFDCEFF4" Offset="0" />
+                <GradientStop Color="#FFF6F8F5" Offset="0.55" />
+                <GradientStop Color="#FFFFECD2" Offset="1" />
+            </LinearGradientBrush>
+        </Grid.Background>
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="WideLayout">
@@ -52,7 +59,7 @@
         </VisualStateManager.VisualStateGroups>
         <Image x:Name="BackgroundImage" Source="Assets/Backgrounds/PanoramaBackground-HD.jpg"
                Stretch="UniformToFill" IsHitTestVisible="False" />
-        <Border Background="#DCF1F5F9" IsHitTestVisible="False" />
+        <Border Background="#BDF1F5F9" IsHitTestVisible="False" />
         <ScrollViewer x:Name="PageScrollViewer" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Visible" HorizontalContentAlignment="Stretch">
             <!-- WinUI Binding is valid here; ReSharper misidentifies its constructor. -->
@@ -61,10 +68,25 @@
                         HorizontalAlignment="Stretch" Padding="20,20,20,40" Spacing="16">
                 <Border x:Name="HeroPanel" CornerRadius="20">
                     <Border.Background>
-                        <ImageBrush ImageSource="Assets/Backgrounds/PanoramaBackground-HD.jpg" Stretch="UniformToFill" />
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#FF173257" Offset="0" />
+                            <GradientStop Color="#FF145C6B" Offset="0.7" />
+                            <GradientStop Color="#FF258B87" Offset="1" />
+                        </LinearGradientBrush>
                     </Border.Background>
-                    <Border Background="#E8172B4D" CornerRadius="20" Padding="24">
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                    <Grid>
+                    <Viewbox Stretch="Fill" IsHitTestVisible="False" Opacity="0.65">
+                        <Canvas Width="1000" Height="200">
+                            <Ellipse Canvas.Left="712" Canvas.Top="18" Width="65" Height="65" Fill="#CCFFD895" />
+                            <Path Data="M 400,165 L 530,52 L 632,145 L 722,72 L 858,170 Z" Fill="#665ABAAE" />
+                            <Path Data="M 445,181 C 550,98 650,129 725,163 C 806,198 876,111 956,124 L 956,184 Z" Fill="#9981D7C6" />
+                            <Path Data="M 470,184 C 570,151 628,179 721,178 C 807,176 864,148 958,164 L 958,186 Z" Fill="#AA2C8F86" />
+                            <Ellipse Canvas.Left="573" Canvas.Top="37" Width="7" Height="7" Fill="#BFFFF6D9" />
+                            <Ellipse Canvas.Left="839" Canvas.Top="49" Width="5" Height="5" Fill="#BFFFF6D9" />
+                            <Ellipse Canvas.Left="893" Canvas.Top="86" Width="8" Height="8" Fill="#99FFFFFF" />
+                        </Canvas>
+                    </Viewbox>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24" Padding="24">
                         <StackPanel Spacing="10" VerticalAlignment="Center">
                             <TextBlock x:Name="BrandText" Text="REKENAVONTUUR" Foreground="#FF8FE5DB" FontSize="12" FontWeight="Bold" CharacterSpacing="160" />
                             <TextBlock x:Name="HeroText" Text="Klaar voor de volgende uitdaging?" Foreground="White" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" />
@@ -82,7 +104,7 @@
                             </Border>
                         </Grid>
                     </Grid>
-                    </Border>
+                    </Grid>
                 </Border>
 
                 <InfoBar x:Name="StatusBar" IsOpen="False" IsClosable="True" />
@@ -131,16 +153,31 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
+                                <Grid Width="226" MinHeight="147" Margin="0,0,12,12">
+                                <Border Background="#264A7590" CornerRadius="16" Margin="0,6,0,0" />
                                 <!-- ReSharper disable once Xaml.ConstructorWarning -->
                                 <Button Click="Activity_Click" Padding="16" BorderThickness="1" BorderBrush="#FFD9E2EF"
-                                        Background="White" CornerRadius="16" Width="226" MinHeight="142" Margin="0,0,12,12"
-                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                        Background="White" CornerRadius="16" MinHeight="142" Margin="0,0,0,5"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                        PointerEntered="Activity_PointerEntered" PointerExited="Activity_PointerExited"
+                                        PointerPressed="Activity_PointerPressed" PointerReleased="Activity_PointerReleased"
+                                        PointerCanceled="Activity_PointerExited" PointerCaptureLost="Activity_PointerReleased"
                                         AutomationProperties.Name="{Binding Name}">
+                                    <Button.RenderTransform>
+                                        <TranslateTransform />
+                                    </Button.RenderTransform>
                                     <StackPanel Spacing="12">
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                                        <Border Background="#FFE7F4F4" CornerRadius="10" Width="42" Height="42" HorizontalAlignment="Left">
+                                        <Border CornerRadius="12" Width="44" Height="44" HorizontalAlignment="Left"
+                                                BorderBrush="#FFBDE4DC" BorderThickness="1">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="#FFF0FCF7" Offset="0" />
+                                                    <GradientStop Color="#FFC7EEE7" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Border.Background>
                                             <!-- ReSharper disable once Xaml.ConstructorWarning -->
-                                            <TextBlock Text="{Binding Icon}" FontSize="22" Foreground="#FF08776E" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding Icon}" FontSize="22" FontWeight="SemiBold" Foreground="#FF08776E" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <!-- ReSharper disable once Xaml.ConstructorWarning -->
                                         <TextBlock Grid.Column="1" Text="{Binding Category}" FontSize="12" FontWeight="SemiBold" Foreground="#FF526579" VerticalAlignment="Center" TextWrapping="Wrap" />
@@ -149,6 +186,7 @@
                                         <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" Foreground="#FF172B4D" TextWrapping="Wrap" MaxLines="2" />
                                     </StackPanel>
                                 </Button>
+                                </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
@@ -210,6 +248,16 @@
                             <Viewbox x:Name="ClockViewbox" Width="140" Height="140" HorizontalAlignment="Left" Visibility="Collapsed">
                                 <Canvas x:Name="ClockCanvas" Width="220" Height="220" AutomationProperties.Name="Analoge klok" />
                             </Viewbox>
+                            <Viewbox x:Name="RulerViewbox" MaxWidth="720" MaxHeight="150" HorizontalAlignment="Left" Visibility="Collapsed">
+                                <Canvas x:Name="RulerCanvas" Height="150" />
+                            </Viewbox>
+                            <Viewbox x:Name="RectangleGridViewbox" MaxWidth="600" MaxHeight="340" HorizontalAlignment="Left" Visibility="Collapsed">
+                                <Canvas x:Name="RectangleGridCanvas" />
+                            </Viewbox>
+                            <Viewbox x:Name="MapViewbox" MaxWidth="420" MaxHeight="190" HorizontalAlignment="Left" Visibility="Collapsed">
+                                <Canvas x:Name="MapCanvas" Width="510" Height="250" />
+                            </Viewbox>
+                            <TextBlock x:Name="MapDescription" Visibility="Collapsed" Foreground="#FF514B6D" TextWrapping="Wrap" />
                             <ItemsControl x:Name="CoinDisplay" Visibility="Collapsed">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><ItemsWrapGrid Orientation="Horizontal" /></ItemsPanelTemplate>
@@ -279,15 +327,35 @@
 
                 <Border x:Name="ResultPanel" Visibility="Collapsed" Background="White" BorderBrush="#FFE3DEF6"
                         BorderThickness="1" CornerRadius="24" Padding="32">
+                    <Grid>
+                    <Canvas x:Name="CelebrationConfetti" Opacity="0" IsHitTestVisible="False"
+                            HorizontalAlignment="Center" VerticalAlignment="Top" Width="240" Height="110">
+                        <Canvas.RenderTransform><TranslateTransform /></Canvas.RenderTransform>
+                        <Ellipse Canvas.Left="15" Canvas.Top="18" Width="9" Height="9" Fill="#FF37B8A7" />
+                        <Rectangle Canvas.Left="46" Canvas.Top="55" Width="8" Height="14" Fill="#FFFFC767" />
+                        <Ellipse Canvas.Left="77" Canvas.Top="4" Width="7" Height="7" Fill="#FF7D9FEB" />
+                        <Rectangle Canvas.Left="158" Canvas.Top="7" Width="8" Height="13" Fill="#FFFFA87B" />
+                        <Ellipse Canvas.Left="194" Canvas.Top="50" Width="10" Height="10" Fill="#FF37B8A7" />
+                        <Rectangle Canvas.Left="221" Canvas.Top="19" Width="8" Height="13" Fill="#FFFFC767" />
+                    </Canvas>
                     <StackPanel Spacing="16" HorizontalAlignment="Center">
                         <TextBlock Text="🎉" FontSize="55" HorizontalAlignment="Center" />
                         <TextBlock x:Name="ResultTitle" Text="Wat heb jij goed geoefend!" FontSize="28" FontWeight="Bold" Foreground="#FF27204F" TextAlignment="Center" TextWrapping="Wrap" />
-                        <TextBlock x:Name="ResultStars" FontSize="36" Foreground="#FF9C6800" HorizontalAlignment="Center" />
+                        <StackPanel x:Name="ResultStars" Orientation="Horizontal" Spacing="3" HorizontalAlignment="Center">
+                            <TextBlock x:Name="ResultStarOne" FontSize="36" Foreground="#FF9C6800"><TextBlock.RenderTransform><TranslateTransform /></TextBlock.RenderTransform></TextBlock>
+                            <TextBlock x:Name="ResultStarTwo" FontSize="36" Foreground="#FF9C6800"><TextBlock.RenderTransform><TranslateTransform /></TextBlock.RenderTransform></TextBlock>
+                            <TextBlock x:Name="ResultStarThree" FontSize="36" Foreground="#FF9C6800"><TextBlock.RenderTransform><TranslateTransform /></TextBlock.RenderTransform></TextBlock>
+                        </StackPanel>
                         <TextBlock x:Name="ResultText" Foreground="#FF514B6D" TextAlignment="Center" TextWrapping="Wrap" />
+                        <Border x:Name="ResultBadge" Visibility="Collapsed" Background="#FFFFF2CF" BorderBrush="#FFF1CF7D"
+                                BorderThickness="1" CornerRadius="14" Padding="14,10" HorizontalAlignment="Center">
+                            <TextBlock x:Name="ResultBadgeText" Foreground="#FF684500" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+                        </Border>
                         <Button Style="{StaticResource AdventureButton}" Click="Home_Click" HorizontalAlignment="Stretch">
                             <TextBlock x:Name="NewAdventureLabel" Text="Kies een nieuw avontuur" TextWrapping="Wrap" TextAlignment="Center" />
                         </Button>
                     </StackPanel>
+                    </Grid>
                 </Border>
             </StackPanel>
         </ScrollViewer>

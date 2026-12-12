@@ -4,12 +4,14 @@ using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.System;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 using Path = System.IO.Path;
@@ -21,6 +23,7 @@ public sealed partial class MainPage
     private const int QuestionsPerRound = 10;
     private readonly MediaPlayer _correctSound;
     private readonly MediaPlayer _incorrectSound;
+    private readonly UISettings _uiSettings = new();
 
     private readonly string _languagePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -35,6 +38,7 @@ public sealed partial class MainPage
     private ClockAnswerPad? _clockPad;
     private int _completed;
     private int _correctFirstTime;
+    private Storyboard? _celebrationAnimation;
     private LongDivisionPad? _divisionPad;
     private bool _english;
     private Exercise? _exercise;
@@ -46,11 +50,13 @@ public sealed partial class MainPage
     private int _level;
     private WrittenMultiplicationPad? _multiplicationPad;
     private Progress _progress = new();
+    private Storyboard? _progressAnimation;
     private ExerciseQuestion? _question;
     private string? _selectedClock;
     private int? _selectedCoin;
     private int? _selectedTable;
     private bool _tried;
+    private bool _wholeNumberDivisionSteps = true;
 
     /// <summary>
     /// Creates the main page and loads the saved language and progress.
@@ -250,6 +256,53 @@ public sealed partial class MainPage
         StartRound();
     }
 
+    private void Activity_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        AnimateActivityCard(sender, -4);
+    }
+
+    private void Activity_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        AnimateActivityCard(sender, 0);
+    }
+
+    private void Activity_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        AnimateActivityCard(sender, 1);
+    }
+
+    private void Activity_PointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        AnimateActivityCard(sender, sender is Button { IsPointerOver: true } ? -4 : 0);
+    }
+
+    private void AnimateActivityCard(object sender, double offset)
+    {
+        if (sender is not Button { RenderTransform: TranslateTransform transform } button)
+        {
+            return;
+        }
+
+        var previousOffset = transform.Y;
+        if (button.Tag is Storyboard previousAnimation)
+        {
+            previousAnimation.Stop();
+        }
+
+        if (!_uiSettings.AnimationsEnabled)
+        {
+            transform.Y = 0;
+            button.Tag = null;
+            return;
+        }
+
+        transform.Y = offset;
+        var animation = new Storyboard { FillBehavior = FillBehavior.Stop };
+        AddAnimation(animation, transform, "Y", previousOffset, offset, 0, 140);
+        button.Tag = animation;
+        animation.Begin();
+    }
+
     private void StartTable_Click(object sender, RoutedEventArgs e)
     {
         if (TableBox.SelectedItem is not int table)
@@ -305,10 +358,10 @@ public sealed partial class MainPage
         GuideHint.Text = L($"Tip bij jouw opgave: {_question.Hint}", $"A tip for your question: {_question.Hint}");
         GuideLink.Visibility = guide.Link is null ? Visibility.Collapsed : Visibility.Visible;
         GuideLink.NavigateUri = guide.Link is null ? null : new Uri(guide.Link);
-        GuideLink.Content = L("Meer bekijken op de website ↗", "See more on the website ↗");
+        GuideLink.Content = L("Lees extra uitleg op de website ↗", "Read more on the website ↗");
         RoundText.Text = L($"Missie {_completed + 1} van {QuestionsPerRound}  ·  stap {_level}",
             $"Mission {_completed + 1} of {QuestionsPerRound}  ·  step {_level}");
-        RoundProgress.Value = _completed;
+        UpdateRoundProgress();
         FeedbackText.Text = "";
         HintText.Text = "";
         HintButton.Content = L("Geef me een tip", "Give me a hint");
@@ -362,9 +415,11 @@ public sealed partial class MainPage
         if (longDivision)
         {
             var division = _question.Operands ?? throw new InvalidOperationException("Long division requires operands.");
-            _divisionPad = new LongDivisionPad(division.Left, division.Right, _english);
-            _divisionPad.SubmitRequested += (_, _) => CheckAnswer();
-            DivisionWork.Content = _divisionPad;
+            var pad = new LongDivisionPad(division.Left, division.Right, _english, _wholeNumberDivisionSteps);
+            pad.AlignmentChanged += (_, _) => _wholeNumberDivisionSteps = pad.AlignWholeNumbers;
+            pad.SubmitRequested += (_, _) => CheckAnswer();
+            _divisionPad = pad;
+            DivisionWork.Content = pad;
         }
 
         if (writtenMultiplication && _question.Operands is { } multiplication)
@@ -384,6 +439,9 @@ public sealed partial class MainPage
         ClockChoicePanel.Visibility = _question.ClockChoices is null ? Visibility.Collapsed : Visibility.Visible;
         CoinChoicePanel.Visibility = _question.CoinChoices is null ? Visibility.Collapsed : Visibility.Visible;
         DrawClock(_question.ClockHour, _question.ClockMinute);
+        DrawRuler(_question.Ruler);
+        DrawRectangleGrid(_question.RectangleGrid);
+        DrawMap(_question.Map);
         DrawCoins(_question.Coins);
         DrawPaymentOptions(_question.PaymentOptions);
         DrawClockChoices(_question.ClockChoices);
@@ -487,15 +545,90 @@ public sealed partial class MainPage
         _question = null;
         PracticePanel.Visibility = Visibility.Collapsed;
         ResultPanel.Visibility = Visibility.Visible;
-        ResultStars.Text = new string('★', stars) + new string('☆', 3 - stars);
+        ShowCelebration(stars);
         ResultText.Text = L(
             $"Je hebt {QuestionsPerRound} opdrachten opgelost en {stars} {(stars == 1 ? "ster" : "sterren")} verdiend!\n{_correctFirstTime} opdrachten gingen in één keer goed. Oefenen maakt je sterker.",
             $"You solved {QuestionsPerRound} exercises and earned {stars} {(stars == 1 ? "star" : "stars")}!\nYou got {_correctFirstTime} right on the first try. Practice makes you stronger.");
-        if (_progress.CompletedRounds is 1 or 5 or 20)
+        var newBadge = _progress.CompletedRounds is 1 or 5 or 20;
+        ResultBadge.Visibility = newBadge ? Visibility.Visible : Visibility.Collapsed;
+        ResultBadgeText.Text = L("🏅  Je hebt een nieuw oefeninsigne verdiend!",
+            "🏅  You earned a new practice badge!");
+        PageScrollViewer.ChangeView(null, 0, null, true);
+    }
+
+    private void UpdateRoundProgress()
+    {
+        var previousValue = RoundProgress.Value;
+        _progressAnimation?.Stop();
+        RoundProgress.Value = _completed;
+        if (!_uiSettings.AnimationsEnabled || _completed <= previousValue)
         {
-            ResultText.Text += L("\nJe hebt ook een nieuw oefeninsigne verdiend!",
-                "\nYou also earned a new practice badge!");
+            return;
         }
+
+        _progressAnimation = new Storyboard { FillBehavior = FillBehavior.Stop };
+        AddAnimation(_progressAnimation, RoundProgress, "Value", previousValue, _completed, 0, 260, true);
+        _progressAnimation.Begin();
+    }
+
+    private void ShowCelebration(int stars)
+    {
+        _celebrationAnimation?.Stop();
+        var starControls = new[] { ResultStarOne, ResultStarTwo, ResultStarThree };
+        for (var i = 0; i < starControls.Length; i++)
+        {
+            starControls[i].Text = i < stars ? "★" : "☆";
+            starControls[i].Opacity = 1;
+            ((TranslateTransform)starControls[i].RenderTransform).Y = 0;
+        }
+
+        AutomationProperties.SetName(ResultStars, L($"{stars} van 3 sterren", $"{stars} out of 3 stars"));
+        if (!_uiSettings.AnimationsEnabled)
+        {
+            return;
+        }
+
+        var animation = new Storyboard();
+        _celebrationAnimation = animation;
+        for (var i = 0; i < stars; i++)
+        {
+            var delay = i * 180;
+            starControls[i].Opacity = 0;
+            ((TranslateTransform)starControls[i].RenderTransform).Y = 10;
+            AddAnimation(animation, starControls[i], "Opacity", 0, 1, delay, 240);
+            AddAnimation(animation, starControls[i].RenderTransform, "Y", 10, 0, delay, 240);
+        }
+
+        AddAnimation(animation, CelebrationConfetti, "Opacity", 0.9, 0, 100, 800);
+        AddAnimation(animation, CelebrationConfetti.RenderTransform, "Y", -8, 24, 100, 800);
+        animation.Completed += (_, _) =>
+        {
+            foreach (var star in starControls)
+            {
+                star.Opacity = 1;
+                ((TranslateTransform)star.RenderTransform).Y = 0;
+            }
+
+            animation.Stop();
+        };
+        animation.Begin();
+    }
+
+    private static void AddAnimation(Storyboard storyboard, DependencyObject target, string property,
+        double from, double to, int delayMilliseconds, int durationMilliseconds, bool dependent = false)
+    {
+        var animation = new DoubleAnimation
+        {
+            From = from,
+            To = to,
+            BeginTime = TimeSpan.FromMilliseconds(delayMilliseconds),
+            Duration = new Duration(TimeSpan.FromMilliseconds(durationMilliseconds)),
+            EnableDependentAnimation = dependent,
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(animation, target);
+        Storyboard.SetTargetProperty(animation, property);
+        storyboard.Children.Add(animation);
     }
 
     private void Hint_Click(object sender, RoutedEventArgs e)
@@ -571,9 +704,10 @@ public sealed partial class MainPage
         {
             ExerciseKind.Clock or ExerciseKind.DigitalClock => "Clocks-HD.jpg",
             ExerciseKind.Calendar => "CalendarBg-HD.jpg",
-            ExerciseKind.CoinValue or ExerciseKind.CoinTotal or ExerciseKind.Pay => "EuroBg-HD.jpg",
+            ExerciseKind.CoinValue or ExerciseKind.CoinTotal or ExerciseKind.Pay or ExerciseKind.Budget =>
+                "EuroBg-HD.jpg",
             ExerciseKind.Weight => "GewichtBg-HD.jpg",
-            ExerciseKind.Length => "LengteBg-HD.jpg",
+            ExerciseKind.Length or ExerciseKind.PracticalMeasure => "LengteBg-HD.jpg",
             _ => "ChalkboardMath-HD.jpg"
         };
         BackgroundImage.Source = new BitmapImage(new Uri($"ms-appx:///Assets/Backgrounds/{image}"));
@@ -589,6 +723,210 @@ public sealed partial class MainPage
         }
 
         RenderClock(ClockCanvas, hour.Value, minute.Value);
+    }
+
+    private void DrawRuler(RulerDiagram? ruler)
+    {
+        RulerCanvas.Children.Clear();
+        RulerViewbox.Visibility = ruler is null ? Visibility.Collapsed : Visibility.Visible;
+        if (ruler is null)
+        {
+            return;
+        }
+
+        const double left = 30;
+        const double spacing = 18;
+        var maximum = Math.Max(5, ruler.End);
+        RulerCanvas.Width = left * 2 + maximum * spacing;
+        AutomationProperties.SetName(RulerCanvas, L(
+            $"Liniaal in {ruler.Unit}: het potlood begint bij {ruler.Start} en eindigt bij {ruler.End}.",
+            $"Ruler in {ruler.Unit}: the pencil starts at {ruler.Start} and ends at {ruler.End}."));
+        RulerCanvas.Children.Add(new Line
+        {
+            X1 = left, Y1 = 80, X2 = left + maximum * spacing, Y2 = 80,
+            Stroke = Brush(23, 43, 77), StrokeThickness = 2
+        });
+        for (var mark = 0; mark <= maximum; mark++)
+        {
+            var x = left + mark * spacing;
+            var labelled = maximum <= 15 || mark % 5 == 0 || mark == ruler.Start || mark == ruler.End;
+            RulerCanvas.Children.Add(new Line
+            {
+                X1 = x, Y1 = 80, X2 = x, Y2 = labelled ? 100 : 92,
+                Stroke = Brush(23, 43, 77), StrokeThickness = 2
+            });
+            if (labelled)
+            {
+                var label = new TextBlock { Text = mark.ToString(CultureInfo.InvariantCulture), FontSize = 14 };
+                Canvas.SetLeft(label, x - 7);
+                Canvas.SetTop(label, 102);
+                RulerCanvas.Children.Add(label);
+            }
+        }
+
+        RulerCanvas.Children.Add(new Line
+        {
+            X1 = left + ruler.Start * spacing, Y1 = 47,
+            X2 = left + ruler.End * spacing, Y2 = 47,
+            Stroke = Brush(238, 167, 31), StrokeThickness = 12
+        });
+    }
+
+    private void DrawRectangleGrid(RectangleGridDiagram? rectangle)
+    {
+        RectangleGridCanvas.Children.Clear();
+        RectangleGridViewbox.Visibility = rectangle is null ? Visibility.Collapsed : Visibility.Visible;
+        if (rectangle is null) return;
+
+        const double cellSize = 22;
+        const double left = 20;
+        const double top = 36;
+        var columns = (int)Math.Ceiling(rectangle.Length);
+        var rows = (int)Math.Ceiling(rectangle.Width);
+        var actualWidth = (double)rectangle.Length * cellSize;
+        var actualHeight = (double)rectangle.Width * cellSize;
+        var gridWidth = columns * cellSize;
+        var gridHeight = rows * cellSize;
+        RectangleGridCanvas.Width = Math.Max(290, left * 2 + gridWidth);
+        RectangleGridCanvas.Height = top + gridHeight + 35;
+        var culture = CultureInfo.GetCultureInfo(_english ? "en-US" : "nl-NL");
+        var lengthText = rectangle.Length.ToString("0.##", culture);
+        var widthText = rectangle.Width.ToString("0.##", culture);
+        AutomationProperties.SetName(RectangleGridCanvas, L(
+            $"Rechthoek op ruitjespapier, {lengthText} {rectangle.Unit} lang en {widthText} {rectangle.Unit} breed. Elk hokje is 1 {rectangle.Unit} bij 1 {rectangle.Unit}.",
+            $"Rectangle on grid paper, {lengthText} {rectangle.Unit} long and {widthText} {rectangle.Unit} wide. Each square is 1 {rectangle.Unit} by 1 {rectangle.Unit}."));
+        var background = new Rectangle { Width = gridWidth, Height = gridHeight, Fill = Brush(250, 253, 255) };
+        Canvas.SetLeft(background, left);
+        Canvas.SetTop(background, top);
+        RectangleGridCanvas.Children.Add(background);
+        var fill = new Rectangle { Width = actualWidth, Height = actualHeight, Fill = Brush(155, 221, 231) };
+        Canvas.SetLeft(fill, left);
+        Canvas.SetTop(fill, top);
+        RectangleGridCanvas.Children.Add(fill);
+        for (var x = 0; x <= columns; x++)
+            RectangleGridCanvas.Children.Add(new Line
+            {
+                X1 = left + x * cellSize, X2 = left + x * cellSize, Y1 = top, Y2 = top + gridHeight,
+                Stroke = Brush(169, 197, 211), StrokeThickness = 1
+            });
+        for (var y = 0; y <= rows; y++)
+            RectangleGridCanvas.Children.Add(new Line
+            {
+                X1 = left, X2 = left + gridWidth, Y1 = top + y * cellSize, Y2 = top + y * cellSize,
+                Stroke = Brush(169, 197, 211), StrokeThickness = 1
+            });
+        var outline = new Rectangle
+        {
+            Width = actualWidth, Height = actualHeight, Stroke = Brush(23, 100, 145), StrokeThickness = 3
+        };
+        Canvas.SetLeft(outline, left);
+        Canvas.SetTop(outline, top);
+        RectangleGridCanvas.Children.Add(outline);
+        var label = new TextBlock
+        {
+            Text = L($"Lengte: {lengthText} {rectangle.Unit}   Breedte: {widthText} {rectangle.Unit}",
+                $"Length: {lengthText} {rectangle.Unit}   Width: {widthText} {rectangle.Unit}"),
+            FontSize = 15, Foreground = Brush(23, 43, 77)
+        };
+        Canvas.SetLeft(label, left);
+        Canvas.SetTop(label, 6);
+        RectangleGridCanvas.Children.Add(label);
+    }
+
+    private void DrawMap(MapDiagram? map)
+    {
+        MapCanvas.Children.Clear();
+        MapViewbox.Visibility = map is null ? Visibility.Collapsed : Visibility.Visible;
+        MapDescription.Visibility = map is null ? Visibility.Collapsed : Visibility.Visible;
+        if (map is null) return;
+
+        string PlaceName(MapPlaceKind kind) => kind switch
+        {
+            MapPlaceKind.Park => L("Park", "Park"),
+            MapPlaceKind.Library => L("Bibliotheek", "Library"),
+            MapPlaceKind.School => L("School", "School"),
+            MapPlaceKind.Shop => L("Winkel", "Shop"),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
+        void RectangleAt(double x, double y, double width, double height, Brush fill)
+        {
+            var rectangle = new Rectangle { Width = width, Height = height, Fill = fill };
+            Canvas.SetLeft(rectangle, x);
+            Canvas.SetTop(rectangle, y);
+            MapCanvas.Children.Add(rectangle);
+        }
+        void EllipseAt(double x, double y, double width, double height, Brush fill)
+        {
+            var ellipse = new Ellipse { Width = width, Height = height, Fill = fill };
+            Canvas.SetLeft(ellipse, x);
+            Canvas.SetTop(ellipse, y);
+            MapCanvas.Children.Add(ellipse);
+        }
+        void TextAt(double x, double y, string text, double size = 15)
+        {
+            var label = new TextBlock { Text = text, FontSize = size, FontWeight = FontWeights.SemiBold, Foreground = Brush(23, 43, 77) };
+            Canvas.SetLeft(label, x);
+            Canvas.SetTop(label, y);
+            MapCanvas.Children.Add(label);
+        }
+        void TriangleAt(double x, double y, Brush fill)
+        {
+            var triangle = new Polygon { Fill = fill };
+            triangle.Points.Add(new Windows.Foundation.Point(x, y + 15));
+            triangle.Points.Add(new Windows.Foundation.Point(x + 20, y));
+            triangle.Points.Add(new Windows.Foundation.Point(x + 40, y + 15));
+            MapCanvas.Children.Add(triangle);
+        }
+
+        RectangleAt(0, 0, 390, 250, Brush(224, 242, 229));
+        RectangleAt(184, 0, 22, 250, Brush(222, 226, 228));
+        RectangleAt(0, 113, 390, 24, Brush(222, 226, 228));
+        foreach (var place in map.Places)
+        {
+            var x = 8 + place.Column * 203;
+            var y = 8 + place.Row * 131;
+            RectangleAt(x, y, 170, 100, Brush(255, 255, 255));
+            if (place.Kind == MapPlaceKind.Park)
+            {
+                RectangleAt(x + 26, y + 47, 8, 24, Brush(139, 94, 60));
+                EllipseAt(x + 10, y + 16, 40, 40, Brush(85, 178, 116));
+            }
+            else
+            {
+                var colour = place.Kind switch
+                {
+                    MapPlaceKind.Library => Brush(116, 153, 205),
+                    MapPlaceKind.School => Brush(236, 180, 95),
+                    MapPlaceKind.Shop => Brush(237, 154, 151),
+                    _ => throw new ArgumentOutOfRangeException(nameof(place))
+                };
+                RectangleAt(x + 12, y + 34, 36, 36, colour);
+                TriangleAt(x + 10, y + 20, Brush(78, 105, 150));
+                RectangleAt(x + 26, y + 52, 9, 18, Brush(94, 109, 128));
+                RectangleAt(x + 16, y + 42, 7, 7, Brush(245, 250, 255));
+                RectangleAt(x + 37, y + 42, 7, 7, Brush(245, 250, 255));
+            }
+            TextAt(x + 57, y + 39, PlaceName(place.Kind));
+        }
+
+        EllipseAt(412, 78, 76, 76, Brush(230, 240, 249));
+        MapCanvas.Children.Add(new Line { X1 = 450, Y1 = 88, X2 = 450, Y2 = 144, Stroke = Brush(38, 72, 110), StrokeThickness = 2 });
+        MapCanvas.Children.Add(new Line { X1 = 422, Y1 = 116, X2 = 478, Y2 = 116, Stroke = Brush(38, 72, 110), StrokeThickness = 2 });
+        var north = new Polygon { Fill = Brush(192, 52, 58) };
+        north.Points.Add(new Windows.Foundation.Point(450, 82));
+        north.Points.Add(new Windows.Foundation.Point(444, 96));
+        north.Points.Add(new Windows.Foundation.Point(456, 96));
+        MapCanvas.Children.Add(north);
+        TextAt(445, 56, "N");
+        TextAt(445, 157, L("Z", "S"));
+        TextAt(394, 105, "W");
+        TextAt(487, 105, L("O", "E"));
+
+        var top = string.Join(" | ", map.Places.Where(place => place.Row == 0).OrderBy(place => place.Column).Select(place => PlaceName(place.Kind)));
+        var bottom = string.Join(" | ", map.Places.Where(place => place.Row == 1).OrderBy(place => place.Column).Select(place => PlaceName(place.Kind)));
+        MapDescription.Text = L($"Noord is boven. Boven: {top}. Onder: {bottom}.",
+            $"North is at the top. Top: {top}. Bottom: {bottom}.");
+        AutomationProperties.SetName(MapCanvas, MapDescription.Text);
     }
 
     private void RenderClock(Canvas canvas, int hour, int minute)
@@ -781,12 +1119,136 @@ public sealed partial class MainPage
 
         foreach (var option in options)
         {
-            SelectionGrid.Items.Add(new CheckBox
+            var box = new CheckBox
             {
                 Content = option.Label, Tag = option.Value, MinWidth = 120,
                 Margin = new Thickness(0, 0, 8, 8)
-            });
+            };
+            if (option.Shape is { } shape)
+            {
+                var content = new StackPanel { Spacing = 6, Width = 160 };
+                content.Children.Add(DrawShape(shape));
+                content.Children.Add(new TextBlock { Text = option.Label, TextWrapping = TextWrapping.Wrap, MinHeight = 44 });
+                box.Content = content;
+                AutomationProperties.SetName(box, option.Label);
+            }
+            else if (option.Mirror is { } mirror)
+            {
+                var content = new StackPanel { Spacing = 6 };
+                content.Children.Add(DrawMirror(mirror));
+                content.Children.Add(new TextBlock { Text = option.Label });
+                box.Content = content;
+                AutomationProperties.SetName(box, option.Label);
+                var rows = mirror.Rows.Select(row => string.Join(", ", row.Select(cell =>
+                    cell == '1' ? L("gekleurd", "coloured") : L("leeg", "empty"))));
+                AutomationProperties.SetHelpText(box, L("Rijen van boven naar beneden: ", "Rows from top to bottom: ") +
+                    string.Join("; ", rows) + L(mirror.HorizontalAxis ? ". Horizontale spiegelas." : ". Verticale spiegelas.",
+                        mirror.HorizontalAxis ? ". Horizontal mirror line." : ". Vertical mirror line."));
+            }
+            SelectionGrid.Items.Add(box);
         }
+    }
+
+    private static Canvas DrawShape(ShapeDiagram shape)
+    {
+        var canvas = new Canvas { Width = 150, Height = 100 };
+        var outline = Brush(31, 72, 125);
+        var light = Brush(145, 215, 237);
+        var medium = Brush(73, 176, 212);
+        var dark = Brush(44, 139, 184);
+
+        void Polygon(Brush fill, params (double X, double Y)[] points)
+        {
+            var polygon = new Polygon { Fill = fill, Stroke = outline, StrokeThickness = 2.5 };
+            foreach (var point in points) polygon.Points.Add(new Windows.Foundation.Point(point.X, point.Y));
+            canvas.Children.Add(polygon);
+        }
+
+        void Ellipse(double x, double y, double width, double height, Brush fill)
+        {
+            var ellipse = new Ellipse
+            {
+                Width = width, Height = height, Fill = fill, Stroke = outline, StrokeThickness = 2.5
+            };
+            Canvas.SetLeft(ellipse, x);
+            Canvas.SetTop(ellipse, y);
+            canvas.Children.Add(ellipse);
+        }
+
+        switch (shape)
+        {
+            case ShapeDiagram.Triangle:
+                Polygon(light, (75, 12), (25, 88), (125, 88));
+                break;
+            case ShapeDiagram.Square:
+                Polygon(light, (38, 13), (112, 13), (112, 87), (38, 87));
+                break;
+            case ShapeDiagram.Rectangle:
+                Polygon(light, (17, 25), (133, 25), (133, 75), (17, 75));
+                break;
+            case ShapeDiagram.Circle:
+                Ellipse(38, 13, 74, 74, light);
+                break;
+            case ShapeDiagram.Cube:
+                Polygon(dark, (37, 32), (65, 14), (116, 14), (91, 32));
+                Polygon(medium, (91, 32), (116, 14), (116, 69), (91, 87));
+                Polygon(light, (37, 32), (91, 32), (91, 87), (37, 87));
+                break;
+            case ShapeDiagram.Pyramid:
+                Polygon(medium, (75, 10), (122, 80), (88, 91));
+                Polygon(light, (75, 10), (88, 91), (25, 80));
+                Polygon(dark, (25, 80), (88, 91), (122, 80));
+                break;
+            case ShapeDiagram.Cylinder:
+                Ellipse(40, 65, 70, 24, medium);
+                var body = new Rectangle { Width = 70, Height = 53, Fill = medium };
+                Canvas.SetLeft(body, 40);
+                Canvas.SetTop(body, 24);
+                canvas.Children.Add(body);
+                canvas.Children.Add(new Line { X1 = 40, Y1 = 24, X2 = 40, Y2 = 77, Stroke = outline, StrokeThickness = 2.5 });
+                canvas.Children.Add(new Line { X1 = 110, Y1 = 24, X2 = 110, Y2 = 77, Stroke = outline, StrokeThickness = 2.5 });
+                Ellipse(40, 12, 70, 24, light);
+                break;
+            case ShapeDiagram.Sphere:
+                Ellipse(38, 13, 74, 74, medium);
+                Ellipse(49, 23, 19, 13, light);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(shape));
+        }
+
+        return canvas;
+    }
+
+    private static Canvas DrawMirror(MirrorDiagram diagram)
+    {
+        const double cellSize = 22;
+        var height = diagram.Rows.Count;
+        var width = diagram.Rows[0].Length;
+        var canvas = new Canvas { Width = width * cellSize, Height = height * cellSize };
+        for (var y = 0; y < height; y++)
+        for (var x = 0; x < width; x++)
+        {
+            var cell = new Rectangle
+            {
+                Width = cellSize, Height = cellSize,
+                Fill = diagram.Rows[y][x] == '1' ? Brush(40, 151, 190) : Brush(250, 253, 255),
+                Stroke = Brush(139, 164, 182), StrokeThickness = 1
+            };
+            Canvas.SetLeft(cell, x * cellSize);
+            Canvas.SetTop(cell, y * cellSize);
+            canvas.Children.Add(cell);
+        }
+
+        canvas.Children.Add(new Line
+        {
+            X1 = diagram.HorizontalAxis ? 0 : width * cellSize / 2,
+            Y1 = diagram.HorizontalAxis ? height * cellSize / 2 : 0,
+            X2 = diagram.HorizontalAxis ? width * cellSize : width * cellSize / 2,
+            Y2 = diagram.HorizontalAxis ? height * cellSize / 2 : height * cellSize,
+            Stroke = Brush(210, 57, 57), StrokeThickness = 3
+        });
+        return canvas;
     }
 
     private void CoinChoice_Click(object sender, RoutedEventArgs e)

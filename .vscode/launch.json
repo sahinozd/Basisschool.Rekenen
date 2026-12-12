@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Basisschool Rekenen (x64)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Build Basisschool Rekenen (x64)",
+      "program": "${workspaceFolder}\\BasisschoolRekenen.WinUI\\bin\\vscode\\x64\\BasisschoolRekenen.WinUI.exe",
+      "cwd": "${workspaceFolder}\\BasisschoolRekenen.WinUI",
+      "stopAtEntry": false
+    }
+  ]
+}
