@@ -82,12 +82,12 @@ hele uitkomsten en gaan gewichtssommen over kilogrammen. Omzettingen met
 milligram komen vanaf groep 7. Breuksommen in groep 6 beginnen met gelijknamig
 optellen en aftrekken. De groepsindeling blijft een richtlijn en geen harde
 leernorm.
-De oorspronkelijke achtergronden zijn lokaal met AI vergroot. Als deze bestanden
-lokaal aanwezig zijn, gebruikt het beginscherm het telraam en tonen opdrachten
-de bijbehorende afbeelding. Ze ontbreken in een verse checkout en distributiebouw,
-omdat de rechten niet zijn vastgesteld. Het model schat details en kan kleine
-tekst en cijfers veranderen; de originele bestanden blijven behouden. Voor geld
-is een nieuwe achtergrond met munten gemaakt.
+De oorspronkelijke oefenachtergronden zijn met AI vergroot en worden bij de
+bijbehorende opdrachten getoond. Het model schat details en kan kleine tekst en
+cijfers veranderen; de originele bestanden blijven lokaal behouden. De
+telraamachtergrond voor het beginscherm wordt alleen gebruikt als deze lokaal
+aanwezig is; de rechten op die afbeelding moeten nog worden opgehelderd. Voor
+geld is een nieuwe achtergrond met munten gemaakt.
 Op kleinere vensters
 schikken de knoppen zich opnieuw; scrol om alle onderdelen te bereiken.
 
@@ -161,12 +161,10 @@ Voor debuggen in VS Code open je de projectmap als werkruimte, kies je bij
 F5. Deze configuratie bouwt en start het Windows-programma rechtstreeks; een
 start via de DLL met `dotnet` kan een XAML-fout veroorzaken.
 
-De oorspronkelijke achtergronden en hun HD-versies worden niet in Git
-opgenomen, omdat hun distributierechten niet zijn vastgesteld. Een verse
-checkout toont het getekende landschap op het beginscherm en een
-verloopachtergrond bij de meeste oefeningen; de nieuwe geldachtergrond is wel opgenomen.
-Gebruik de oorspronkelijke bestanden alleen met toestemming, of vervang ze
-door afbeeldingen waarvoor distributie is toegestaan. Zie
+De HD-versies van de oefenachtergronden worden opgenomen in de
+distributiebouw. De telraamachtergrond is daarin nog niet opgenomen vanwege
+een auteursrechtvermelding in de metadata; een verse checkout toont het
+getekende landschap op het beginscherm. Zie
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 De releaseworkflow maakt een zelfstandige Windows x64-versie als ZIP. Pak de

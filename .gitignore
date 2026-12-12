@@ -17,6 +17,11 @@
 # Lokale publicaties
 /Publish/
 
-# Oorspronkelijke achtergronden en afgeleiden, rechten nog niet vastgesteld
+# Niet-gebruikte originelen en de achtergrond met onduidelijke rechten
 /BasisschoolRekenen.WinUI/Assets/Backgrounds/*.jpg
+!/BasisschoolRekenen.WinUI/Assets/Backgrounds/CalendarBg-HD.jpg
+!/BasisschoolRekenen.WinUI/Assets/Backgrounds/ChalkboardMath-HD.jpg
+!/BasisschoolRekenen.WinUI/Assets/Backgrounds/Clocks-HD.jpg
 !/BasisschoolRekenen.WinUI/Assets/Backgrounds/EuroBg-HD.jpg
+!/BasisschoolRekenen.WinUI/Assets/Backgrounds/GewichtBg-HD.jpg
+!/BasisschoolRekenen.WinUI/Assets/Backgrounds/LengteBg-HD.jpg
