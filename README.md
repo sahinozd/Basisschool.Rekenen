@@ -37,6 +37,7 @@ Dit is de nieuwe Windows 11-versie van Basisschool Rekenen. Kies groep 3 t/m 8,
 een stap en een onderwerp. Het spel werkt zonder tijdslimiet: kinderen kunnen
 antwoorden opnieuw proberen en om een tip vragen. Na elke ronde van tien
 opdrachten verdienen ze sterren; na 1, 5 en 20 rondes volgt een oefeninsigne.
+De oefeningen hebben pictogrammen in dezelfde stijl op de kaarten en in de oefenkop.
 
 De oefeningen omvatten onder meer hoofdrekenen, plaatswaarde, een gekozen tafel
 oefenen, delen met rest, schriftelijk rekenen, verhaalsommen, klokkijken, kalender, munten,

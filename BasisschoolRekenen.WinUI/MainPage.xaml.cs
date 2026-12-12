@@ -179,7 +179,7 @@ public sealed partial class MainPage
         LevelBox.SelectedIndex = levelIndex < 0 ? 0 : levelIndex;
         CategoryBox.Header = L("Onderwerp", "Topic");
         AutomationProperties.SetName(ActivityGrid, L("Kies een oefening", "Choose an exercise"));
-        TableTitle.Text = L("✕  Welke tafel kies jij?", "✕  Which table will you choose?");
+        TableTitle.Text = L("Welke tafel kies jij?", "Which table will you choose?");
         TableSubtitle.Text = L("Oefen alle sommen van één tafel, van 1 tot en met 10.",
             "Practise one multiplication table from 1 through 10.");
         TableBox.Header = L("Tafel", "Table");
@@ -327,10 +327,10 @@ public sealed partial class MainPage
         _completed = 0;
         _correctFirstTime = 0;
         GuidePanel.Visibility = Visibility.Collapsed;
+        PracticeIcon.Glyph = _exercise!.Icon;
         PracticeTitle.Text = _selectedTable.HasValue
-            ? L($"✕  Tafel van {_selectedTable}  ·  groep {_group}", $"✕  Table of {_selectedTable}  ·  group {_group}")
-            : L($"{_exercise!.Icon}  {_exercise.Name}  ·  groep {_group}",
-                $"{_exercise!.Icon}  {_exercise.Name}  ·  group {_group}");
+            ? L($"Tafel van {_selectedTable}  ·  groep {_group}", $"Table of {_selectedTable}  ·  group {_group}")
+            : L($"{_exercise.Name}  ·  groep {_group}", $"{_exercise.Name}  ·  group {_group}");
         SetupPanel.Visibility = Visibility.Collapsed;
         TablePanel.Visibility = Visibility.Collapsed;
         ResultPanel.Visibility = Visibility.Collapsed;

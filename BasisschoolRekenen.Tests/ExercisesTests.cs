@@ -7,6 +7,18 @@ namespace BasisschoolRekenen.Tests;
 [TestClass]
 public sealed class ExercisesTests
 {
+    [TestMethod]
+    public void EveryExerciseUsesOneFluentIconInBothLanguages()
+    {
+        var english = Exercises.ForGroup(8, true).ToDictionary(exercise => exercise.Kind);
+        foreach (var exercise in Exercises.ForGroup(8))
+        {
+            Assert.AreEqual(1, exercise.Icon.Length, exercise.Kind.ToString());
+            Assert.IsTrue(exercise.Icon[0] is >= '\uE000' and <= '\uF8FF', exercise.Kind.ToString());
+            Assert.AreEqual(exercise.Icon, english[exercise.Kind].Icon, exercise.Kind.ToString());
+        }
+    }
+
     /// <summary>
     /// Checks that every exercise has guidance in Dutch and English.
     /// </summary>

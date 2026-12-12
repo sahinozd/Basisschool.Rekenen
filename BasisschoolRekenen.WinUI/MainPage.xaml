@@ -177,7 +177,8 @@
                                                 </LinearGradientBrush>
                                             </Border.Background>
                                             <!-- ReSharper disable once Xaml.ConstructorWarning -->
-                                            <TextBlock Text="{Binding Icon}" FontSize="22" FontWeight="SemiBold" Foreground="#FF08776E" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <FontIcon Glyph="{Binding Icon}" FontFamily="Segoe Fluent Icons" FontSize="22" Foreground="#FF08776E"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
                                         </Border>
                                         <!-- ReSharper disable once Xaml.ConstructorWarning -->
                                         <TextBlock Grid.Column="1" Text="{Binding Category}" FontSize="12" FontWeight="SemiBold" Foreground="#FF526579" VerticalAlignment="Center" TextWrapping="Wrap" />
@@ -199,7 +200,12 @@
                 <Border x:Name="TablePanel" Visibility="Collapsed" Background="White" BorderBrush="#FFE3DEF6"
                         BorderThickness="1" CornerRadius="24" Padding="28">
                     <StackPanel Spacing="16">
-                        <TextBlock x:Name="TableTitle" Text="✕  Welke tafel kies jij?" FontSize="26" FontWeight="Bold" Foreground="#FF27204F" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <FontIcon Glyph="&#xE947;" FontFamily="Segoe Fluent Icons" FontSize="24" Foreground="#FF27204F"
+                                      VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                            <TextBlock x:Name="TableTitle" Grid.Column="1" Text="Welke tafel kies jij?" FontSize="26"
+                                       FontWeight="Bold" Foreground="#FF27204F" TextWrapping="Wrap" />
+                        </Grid>
                         <TextBlock x:Name="TableSubtitle" Text="Oefen alle sommen van één tafel, van 1 tot en met 10." Foreground="#FF514B6D" TextWrapping="Wrap" />
                         <ComboBox x:Name="TableBox" Header="Tafel" HorizontalAlignment="Left" MinWidth="180" />
                         <!-- Referenced by the adaptive visual state. -->
@@ -222,7 +228,11 @@
                         <StackPanel Spacing="12">
                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                                 <StackPanel Spacing="4">
-                                    <TextBlock x:Name="PracticeTitle" FontSize="18" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" />
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <FontIcon x:Name="PracticeIcon" FontFamily="Segoe Fluent Icons" FontSize="20" Foreground="White"
+                                                  VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                                        <TextBlock x:Name="PracticeTitle" Grid.Column="1" FontSize="18" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" />
+                                    </Grid>
                                     <TextBlock x:Name="RoundText" Foreground="#FFDFEEF7" />
                                 </StackPanel>
                                 <Button x:Name="PracticeBackButton" Grid.Column="1" Content="Terug" Click="Stop_Click" VerticalAlignment="Center" />
