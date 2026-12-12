@@ -33,117 +33,49 @@ onderwijsprofessionals is van harte welkom.
 
 ## Spelen en oefenen
 
-Dit is de nieuwe Windows 11-versie van Basisschool Rekenen. Kies groep 3 t/m 8,
-een stap en een onderwerp. Het spel werkt zonder tijdslimiet: kinderen kunnen
-antwoorden opnieuw proberen en om een tip vragen. Na elke ronde van tien
-opdrachten verdienen ze sterren; na 1, 5 en 20 rondes volgt een oefeninsigne.
-De oefeningen hebben pictogrammen in dezelfde stijl op de kaarten en in de oefenkop.
+Kies groep 3 t/m 8, een stap en een onderwerp. Oefen zonder tijdslimiet,
+probeer antwoorden opnieuw en gebruik **Zo werkt het** voor uitleg en tips.
+Na een ronde van tien opdrachten verdien je sterren; na 1, 5 en 20 rondes
+volgt een oefeninsigne.
 
-De oefeningen omvatten onder meer hoofdrekenen, plaatswaarde, een gekozen tafel
-oefenen, delen met rest, schriftelijk rekenen, verhaalsommen, klokkijken, kalender, munten,
-gepast betalen, geldsommen, kommagetallen, maten, breuken en procenten.
-Daarnaast zijn er getallenlijnen, vergelijken en ordenen, vormen, symmetrie
-en praktisch meten. Vanaf groep 5 komen omtrek, oppervlakte, inhoud,
-temperatuur en plattegronden met schaal erbij. Vanaf groep 7 zijn er
-verhoudingstabellen, snelheid, grafieken en tabellen, budgetteren en kritisch
-redeneren. Deze oefeningen vullen de leerlijn aan maar vervangen niet het
-onderzoeken en meten met echte materialen.
-Vormen worden als grotere tekeningen getoond. Spiegelen gebruikt patronen op
-een rooster met een zichtbare spiegelas. Omtrek- en oppervlakteopgaven tonen
-de rechthoek op ruitjespapier; ook bij kommagetallen lopen de randen op de
-juiste plaats door een hokje.
-Windrichtingsopgaven tonen een plattegrond met locaties en een kompas, naast
-een tekstuele beschrijving van dezelfde kaart.
-Bij schriftelijk vermenigvuldigen staan de getallen en antwoordvakken onder
-elkaar, met optionele tussenproducten. Andere schriftelijke opdrachten bieden
-een optioneel kladblok. Staartdelingen tonen de deler en het deeltal met aparte
-vakjes voor het antwoord, de rest en uitgelijnde optionele tussenstappen.
-De tussenstappen zijn vrij invulbaar en worden niet gecontroleerd; de vakjes
-groeien mee tot de breedte van het deeltal. Standaard staan de tussenstappen
-rechts uitgelijnd op het hele deeltal. Schakel dit uit om ze per cijfer uit
-te lijnen; de keuze blijft tijdens de sessie behouden.
-Geld herkennen gebeurt door de juiste afbeelding te kiezen; bij geld tellen
-vul je het totaal in. Gepast betalen kan met verschillende geldige combinaties
-van de oorspronkelijke munten en biljetten. Tik op een gekozen afbeelding om
-die weer weg te halen. Bij breuken zijn er aparte vakjes voor teller en noemer,
-en waar nodig voor helen; bij gelijknamig maken zijn er twee breuken. Sommige
-kalenderopdrachten vragen om meerdere antwoorden aan te vinken.
-De getallen en het soort opgave worden in verschillende onderwerpen per groep
-en stap moeilijker. In groep 3 oefenen kinderen bijvoorbeeld met kleine
-optel- en aftrekverhalen; in de bovenbouw komen onder meer verhaalsommen met
-verhoudingen, breuken en korting aan bod. De gewone deel- en keersommen zijn in
-hogere groepen groter dan de tafelsommen. **Tafels** en herkenningsoefeningen
-blijven beschikbaar om basisvaardigheden te herhalen. Ook tijdsduur en
-geldsommen kunnen uit meerdere stappen bestaan. Vanaf groep 7 komen ook
-eindtijden voor; in groep 8 kan de berekening over middernacht gaan.
-In groep 3 en 4 blijven kalenderopgaven bij basisbegrippen en weekaantallen;
-schrikkeljaren komen later terug. In groep 4 gebruiken lengtemaatomzettingen
-hele uitkomsten en gaan gewichtssommen over kilogrammen. Omzettingen met
-milligram komen vanaf groep 7. Breuksommen in groep 6 beginnen met gelijknamig
-optellen en aftrekken. De groepsindeling blijft een richtlijn en geen harde
-leernorm.
-De oorspronkelijke oefenachtergronden zijn met AI vergroot en worden bij de
-bijbehorende opdrachten getoond. Het model schat details en kan kleine tekst en
-cijfers veranderen; de originele bestanden blijven lokaal behouden. De
-telraamachtergrond verschijnt op het beginscherm. Voor geld is een nieuwe
-achtergrond met munten gemaakt.
-Op kleinere vensters
-schikken de knoppen zich opnieuw; scrol om alle onderdelen te bereiken.
+De app bevat onder meer:
 
-De munten gebruiken afbeeldingen van 540 × 540 pixels van de gemeenschappelijke zijde,
-afkomstig van de Europese Centrale Bank. Bronvermelding en bewerkingen staan
-in `BasisschoolRekenen.WinUI\Assets\Geld\BRONNEN.txt` en in de publicatiemap.
-De biljetten zijn officiële ECB-voorbeelden met de markering "specimen".
-Hun resolutie is beperkt tot 72 dpi volgens de ECB-regels voor digitale
-reproducties; ze zijn daarom niet in hoge resolutie beschikbaar.
+- Hoofdrekenen, plaatswaarde, tafels, delen met rest en schriftelijk rekenen.
+- Verhaalsommen, klokkijken, kalender, geld, kommagetallen, breuken en procenten.
+- Getallenlijnen, vergelijken, vormen, symmetrie en praktisch meten.
+- Vanaf groep 5: omtrek, oppervlakte, inhoud, temperatuur en plattegronden.
+- Vanaf groep 7: verhoudingen, snelheid, grafieken, budgetteren en kritisch
+  redeneren.
 
-Een kort, zacht geluid begeleidt goede en foute antwoorden. Met **Geluid**
-bovenaan kan het geluid tijdens het spelen uit of aan; deze keuze geldt voor
-de huidige sessie. De geschreven terugkoppeling blijft altijd zichtbaar.
-Het beginscherm heeft een getekend landschap en de oefenkaarten reageren op de
-aanwijzer. Sterren verschijnen na een ronde een voor een en een nieuw insigne
-krijgt extra aandacht. Als animatie-effecten in Windows zijn uitgeschakeld,
-blijven de kaarten en resultaten zichtbaar zonder deze beweging.
+Vormen, spiegelopgaven, omtrek, oppervlakte en plattegronden worden met
+afbeeldingen of roosters verduidelijkt. Bij schriftelijk rekenen zijn een
+kladblok of tussenstappen beschikbaar. De tussenstappen bij staartdelen worden
+niet gecontroleerd; ze kunnen op het hele deeltal of per cijfer worden
+uitgelijnd.
 
-De vorm en inhoud zijn opnieuw opgebouwd en zijn geen exacte kopie van het
-telefoonspel. Anders dan op de telefoon mag een kind een fout antwoord
-opnieuw proberen. Analoge kloktijden kun je invullen met de vakjes bij woorden
-zoals "over" en "half", of typen met cijfers of in woorden met cijfers,
-bijvoorbeeld `03:30` of `half 4`. Bij een analoge klok worden zowel `03:30`
-als `15:30` geaccepteerd. Via **Taal / Language** op het beginscherm
-kies je Nederlands (standaard) of Engels. De keuze wordt apart lokaal opgeslagen;
-de taalinstelling van de oude telefoonversie wordt niet geïmporteerd. In de
-onderzochte oude broncode is geen opgeslagen oefenvoortgang aangetroffen.
-Groepen 7 en 8 waren in de oude versie nog niet uitgewerkt. Hun aanbod is een
-eerste aanvulling, geen volledige leerlijn. Laat de inhoud door leerkrachten
-beoordelen voordat deze als lesmateriaal wordt ingezet.
+De moeilijkheid verschilt per groep en stap. Groepen zijn een richtlijn, geen
+harde leernorm, en de app dekt niet de volledige leerlijn. Laat de inhoud door
+leerkrachten beoordelen voordat deze als lesmateriaal wordt ingezet.
 
-De app heeft geen account of internetverbinding nodig. Voortgang staat lokaal in
-`%LOCALAPPDATA%\BasisschoolRekenen\progress.json`. Als lezen of opslaan mislukt,
+Analoge kloktijden kun je invullen met de vakjes of typen, bijvoorbeeld
+`03:30` of `half 4`. Decimale antwoorden accepteren een punt of een komma.
+
+Kies Nederlands of Engels via **Taal / Language**. Met **Geluid** kun je de
+geluiden tijdens het spelen aan- of uitzetten; de keuze geldt voor de huidige
+sessie. Op kleinere vensters kun je scrollen om alle onderdelen te bereiken.
+
+De app heeft geen account of internetverbinding nodig. Voortgang en taalkeuze
+staan lokaal in `%LOCALAPPDATA%\BasisschoolRekenen\progress.json` en
+`%LOCALAPPDATA%\BasisschoolRekenen\language.txt`. Als lezen of opslaan mislukt,
 meldt de app dat; onleesbare voortgang wordt niet automatisch overschreven.
-De taalkeuze staat afzonderlijk in `%LOCALAPPDATA%\BasisschoolRekenen\language.txt`.
-Via **Zo werkt het** is bij elke oefening uitleg met een voorbeeld en een tip
-voor de huidige opgave beschikbaar. De optionele links verwijzen naar uitleg
-over het onderwerp, onder meer bij Junior Einstein en Wijzer over de
-Basisschool. Sommige artikelen richten zich ook op ouders. Bij Engels verwijzen
-de links naar Engelstalige uitleg van Maths Is Fun of de Europese Centrale Bank;
-de Engelstalige uitleg over verhaalsommen gebruikt ook algebra en kan voor jonge
-kinderen lastig zijn. De websites zijn extern en vereisen internet; sommige
-bieden ook betaalde inhoud of accounts aan.
-
-Decimale antwoorden accepteren zowel een punt als een komma; bij delen met rest
-en gelijknamige breuken zijn zowel Nederlandse als Engelse woorden toegestaan.
-De gebruikte SI-symbolen zijn `km`, `m`, `dm`, `cm`, `mm`, `kg`, `g`
-(gram) en `mg`; hun betekenis staat bij de maatopgaven. `g` is het
-SI-symbool voor gram, niet `gr`.
+De optionele links bij uitleg openen externe websites en hebben wel internet
+nodig; sommige websites bieden ook betaalde inhoud of accounts aan.
 
 ## English
 
 Choose **English** in **Taal / Language** on the home screen. Exercise text,
-hints and controls switch to English. Your choice is saved locally, separately
-from progress. Optional learning links open English resources. The legacy phone
-language setting is not imported; no persisted
-exercise progress was found in the inspected phone source.
+hints and controls switch to English. Your choice and progress are saved
+locally. Optional learning links open external websites.
 
 ## Bouwen en testen
 
@@ -159,11 +91,6 @@ Voor debuggen in VS Code open je de projectmap als werkruimte, kies je bij
 **Run and Debug** de configuratie **Basisschool Rekenen (x64)** en druk je op
 F5. Deze configuratie bouwt en start het Windows-programma rechtstreeks; een
 start via de DLL met `dotnet` kan een XAML-fout veroorzaken.
-
-De HD-versies van de achtergronden worden opgenomen in de distributiebouw.
-Zie de bronvermelding, inclusief de opmerking over de metadata van de
-telraamfoto, in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 De releaseworkflow maakt een zelfstandige Windows x64-versie als ZIP. Pak de
 volledige ZIP uit en start `BasisschoolRekenen.WinUI.exe`; de andere bestanden

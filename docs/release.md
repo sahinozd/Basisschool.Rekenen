@@ -30,7 +30,10 @@ waarschuwing geven. Hij wordt niet automatisch bijgewerkt. Dit is een x64-build.
    overige verplichte gegevens in, upload de screenshots en het MSIX-pakket,
    en dien het in voor certificering. Het pakket en de vermelding moeten nog
    door Partner Center worden gevalideerd; een lokale build is geen garantie
-   op goedkeuring. Gebruik de [concepttekst](store-listing.nl.md) als basis.
+   op goedkeuring. Gebruik de concepttekst in het
+   [Nederlands](store-listing.nl.md) of [Engels](store-listing.en.md) als basis.
+   De bijbehorende screenshots staan in [de Nederlandse map](store-screenshots)
+   en [de Engelse map](store-screenshots/en).
 
 Voor volledig automatische Store-indiening zijn aanvullende Partner Center- en
 Microsoft Entra-instellingen nodig. Microsoft vereist voor de Submission API
