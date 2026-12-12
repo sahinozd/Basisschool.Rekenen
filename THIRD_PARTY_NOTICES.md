@@ -16,15 +16,15 @@ Deze afbeeldingen vallen niet automatisch onder de MIT-licentie.
 
 ## Achtergronden
 
-Volgens de maker van de app zijn de oorspronkelijke oefenachtergronden eigen
-werk. De vergrote versies voor de kalender, het schoolbord, de klok, het
-gewicht en de lengte zijn opgenomen in de distributiebouw.
+Volgens de maker van de app zijn de oorspronkelijke achtergronden eigen werk.
+De vergrote versies voor de kalender, het schoolbord, de klok, het gewicht,
+de lengte en het beginscherm zijn opgenomen in de distributiebouw.
 
 De metadata van de oorspronkelijke `PanoramaBackground.jpg` vermeldt Michel
-Vuijlsteke, copyright 2006, alle rechten voorbehouden. Dit bestand en de
-vergrote versie blijven uitgesloten van Git en distributie totdat de rechten
-zijn opgehelderd. De oude, niet-gebruikte `EuroBg.jpg` bevat bankbiljetten
-zonder specimenmarkering en is eveneens uitgesloten.
+Vuijlsteke, copyright 2006, alle rechten voorbehouden. De maker van de app
+geeft aan deze foto zelf te hebben gemaakt en dat de metadata mogelijk onjuist
+is. De oude, niet-gebruikte `EuroBg.jpg` bevat bankbiljetten zonder
+specimenmarkering en blijft uitgesloten.
 
 De nieuwe `EuroBg-HD.jpg` is wel opgenomen en gebruikt alleen ECB-afbeeldingen
 van euromunten. Zie voor de herkomst en bewerkingen

@@ -1,15 +1,15 @@
 Achtergronden
 
-CalendarBg-HD.jpg, ChalkboardMath-HD.jpg, Clocks-HD.jpg, GewichtBg-HD.jpg en
-LengteBg-HD.jpg zijn met Real-ESRGAN vergrote versies van de bestaande
-telefoonafbeeldingen. Volgens de maker van de app zijn de oorspronkelijke
-oefenachtergronden eigen werk. Het model reconstrueert details; kleine tekst,
-cijfers en vormen kunnen afwijken. ChalkboardMath-HD.jpg is nogmaals vergroot.
+CalendarBg-HD.jpg, ChalkboardMath-HD.jpg, Clocks-HD.jpg, GewichtBg-HD.jpg,
+LengteBg-HD.jpg en PanoramaBackground-HD.jpg zijn met Real-ESRGAN vergrote
+versies van de bestaande telefoonafbeeldingen. Volgens de maker van de app zijn
+de oorspronkelijke achtergronden eigen werk. Het model reconstrueert details;
+kleine tekst, cijfers en vormen kunnen afwijken. ChalkboardMath-HD.jpg is
+nogmaals vergroot.
 
 PanoramaBackground.jpg vermeldt in de metadata: Michel Vuijlsteke,
-copyright 2006, alle rechten voorbehouden. Dit bestand en de vergrote versie
-PanoramaBackground-HD.jpg zijn niet opgenomen in Git of de distributiebouw
-zolang de rechten niet zijn opgehelderd.
+copyright 2006, alle rechten voorbehouden. De maker van de app geeft aan dat
+hij deze foto zelf heeft gemaakt en dat de metadata mogelijk onjuist is.
 
 EuroBg-HD.jpg is een nieuwe achtergrond samengesteld met aangepaste
 ECB-afbeeldingen van de gemeenschappelijke zijde van euromunten.

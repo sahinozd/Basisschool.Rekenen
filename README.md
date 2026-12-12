@@ -85,9 +85,8 @@ leernorm.
 De oorspronkelijke oefenachtergronden zijn met AI vergroot en worden bij de
 bijbehorende opdrachten getoond. Het model schat details en kan kleine tekst en
 cijfers veranderen; de originele bestanden blijven lokaal behouden. De
-telraamachtergrond voor het beginscherm wordt alleen gebruikt als deze lokaal
-aanwezig is; de rechten op die afbeelding moeten nog worden opgehelderd. Voor
-geld is een nieuwe achtergrond met munten gemaakt.
+telraamachtergrond verschijnt op het beginscherm. Voor geld is een nieuwe
+achtergrond met munten gemaakt.
 Op kleinere vensters
 schikken de knoppen zich opnieuw; scrol om alle onderdelen te bereiken.
 
@@ -161,10 +160,9 @@ Voor debuggen in VS Code open je de projectmap als werkruimte, kies je bij
 F5. Deze configuratie bouwt en start het Windows-programma rechtstreeks; een
 start via de DLL met `dotnet` kan een XAML-fout veroorzaken.
 
-De HD-versies van de oefenachtergronden worden opgenomen in de
-distributiebouw. De telraamachtergrond is daarin nog niet opgenomen vanwege
-een auteursrechtvermelding in de metadata; een verse checkout toont het
-getekende landschap op het beginscherm. Zie
+De HD-versies van de achtergronden worden opgenomen in de distributiebouw.
+Zie de bronvermelding, inclusief de opmerking over de metadata van de
+telraamfoto, in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 De releaseworkflow maakt een zelfstandige Windows x64-versie als ZIP. Pak de

@@ -25,7 +25,7 @@
     <Content Include="Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Backgrounds\*.jpg" Condition="'$(DistributableBuild)' != 'true'" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="Assets\Backgrounds\CalendarBg-HD.jpg;Assets\Backgrounds\ChalkboardMath-HD.jpg;Assets\Backgrounds\Clocks-HD.jpg;Assets\Backgrounds\EuroBg-HD.jpg;Assets\Backgrounds\GewichtBg-HD.jpg;Assets\Backgrounds\LengteBg-HD.jpg" Condition="'$(DistributableBuild)' == 'true'" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="Assets\Backgrounds\CalendarBg-HD.jpg;Assets\Backgrounds\ChalkboardMath-HD.jpg;Assets\Backgrounds\Clocks-HD.jpg;Assets\Backgrounds\EuroBg-HD.jpg;Assets\Backgrounds\GewichtBg-HD.jpg;Assets\Backgrounds\LengteBg-HD.jpg;Assets\Backgrounds\PanoramaBackground-HD.jpg" Condition="'$(DistributableBuild)' == 'true'" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Backgrounds\BRONNEN.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Geld\*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="Assets\Geld\BRONNEN.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

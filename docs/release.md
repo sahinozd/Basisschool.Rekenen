@@ -44,8 +44,6 @@ en de [Store-submissionchecklist](https://learn.microsoft.com/en-us/windows/apps
 
 - Controleer de gebruiksrechten van alle afbeeldingen en afhankelijkheden,
   inclusief het ECB-materiaal, conform [bronnen](../THIRD_PARTY_NOTICES.md).
-  De lokale telraamachtergrond blijft buiten de distributiebouw zolang de
-  auteursrechtvermelding in de metadata niet is opgehelderd.
 - Controleer de screenshots en de Nederlandse en Engelse Store-vermeldingen.
   Maak een privacyverklaring en supportcontact waar toepasselijk en beantwoord
   de Store-vragen overeenkomstig de uiteindelijke gegevensverwerking en
