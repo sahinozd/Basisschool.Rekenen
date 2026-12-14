@@ -27,8 +27,8 @@ jobs:
   package:
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 11.0.x
       - name: Run tests
@@ -53,7 +53,7 @@ jobs:
           -OutputFile "${{ runner.temp }}\BasisschoolRekenen-Store-x64.msix"
           -PackageName $env:PACKAGE_NAME -Publisher $env:PACKAGE_PUBLISHER
           -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -Version $env:PACKAGE_VERSION
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: BasisschoolRekenen-Store-x64
           path: ${{ runner.temp }}\BasisschoolRekenen-Store-x64.msix
