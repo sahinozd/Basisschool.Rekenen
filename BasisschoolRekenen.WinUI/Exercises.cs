@@ -501,7 +501,51 @@ public sealed record ExerciseQuestion(
     CalculationOperands? Operands = null,
     RulerDiagram? Ruler = null,
     RectangleGridDiagram? RectangleGrid = null,
-    MapDiagram? Map = null);
+    MapDiagram? Map = null,
+    QuestionTable? Table = null);
+
+/// <summary>
+/// A small data table shown below the question, such as a ratio table.
+/// </summary>
+/// <param name="Rows">The cells per row. The first cell of each row is a label.</param>
+/// <param name="HasHeaderRow">Whether the first row contains column headings.</param>
+public sealed record QuestionTable(string[][] Rows, bool HasHeaderRow = false);
+
+/// <summary>
+/// Lays out question text so long questions stay readable.
+/// </summary>
+public static partial class PromptLayout
+{
+    private const int LongPromptLength = 80;
+
+    /// <summary>
+    /// Puts every sentence of a long single-line question on its own line, and keeps
+    /// amounts together with their euro sign or unit so they never wrap apart.
+    /// Questions that already contain line breaks keep their own layout.
+    /// </summary>
+    /// <param name="prompt">The question text.</param>
+    /// <returns>The question text with line breaks between sentences.</returns>
+    public static string Format(string prompt)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        var text = AmountSpace().Replace(prompt, " ");
+        if (text.Length < LongPromptLength || text.Contains('\n'))
+        {
+            return text;
+        }
+
+        return SentenceBreak().Replace(text, "\n");
+    }
+
+    // A sentence ends with . ? or !, optionally followed by a closing quote,
+    // and the next one starts with a capital, a digit, a euro sign or an opening quote.
+    [GeneratedRegex(@"(?<=[.?!]'?) +(?=[\p{Lu}\d€'])")]
+    private static partial Regex SentenceBreak();
+
+    // The space after a euro sign, or between a number and a short unit.
+    [GeneratedRegex(@"(?<=€) (?=\d)|(?<=\d) (?=(?:km|cm|mm|m|kg|g|L|ml|cl|dl|°C)\b)")]
+    private static partial Regex AmountSpace();
+}
 
 public sealed record ClockChoice(int Hour, int Minute)
 {
@@ -1341,9 +1385,6 @@ public static class Exercises
             var packages = random.Next(group == 5 ? 4 : 8, (group == 5 ? 10 : 20) + level * 5);
             var perPackage = random.Next(3, group == 5 ? 10 : 16);
             var used = random.Next(2, packages * perPackage);
-            var budget = random.Next(group == 5 ? 1500 : 3000, (group == 5 ? 3000 : 6000) + level * 1000);
-            var firstPrice = random.Next(100, budget / 3);
-            var secondPrice = random.Next(100, budget - firstPrice);
             return type switch
             {
                 0 => Question($"Voor een knutselmiddag zijn er {packages} pakjes met elk {perPackage} vellen papier. Er worden {used} vellen gebruikt. Hoeveel blijven er over?",
@@ -1354,12 +1395,49 @@ public static class Exercises
                     $"There are {packages * perPackage} stickers. Each bag holds {perPackage} stickers. How many full bags can you make?",
                     packages, "Deel het totale aantal door het aantal per zakje.",
                     "Divide the total by the number in each bag."),
-                _ => Question($"Je hebt € {Euro(budget)}. Een spel kost € {Euro(firstPrice)} en een boek € {Euro(secondPrice)}. Hoeveel euro houd je over als je beide koopt?",
-                    $"You have € {Euro(budget)}. A game costs € {Euro(firstPrice)} and a book € {Euro(secondPrice)}. How many euros are left if you buy both?",
-                    (budget - firstPrice - secondPrice) / 100m,
-                    "Tel de prijzen op en trek dat bedrag af van je geld.",
-                    "Add the prices and subtract that amount from your money.")
+                _ => ShoppingStory()
             };
+
+            ExerciseQuestion ShoppingStory()
+            {
+                // Two different things to buy, each with a realistic price range in whole euros.
+                (string Nl, string En, int Min, int Max)[] things =
+                [
+                    ("spel", "game", 10, 30), ("boek", "book", 6, 20), ("puzzel", "puzzle", 5, 15),
+                    ("knuffel", "cuddly toy", 8, 25), ("voetbal", "football", 10, 30), ("vlieger", "kite", 5, 20),
+                    ("rugzak", "backpack", 15, 40), ("bordspel", "board game", 15, 35),
+                    ("springtouw", "skipping rope", 3, 10), ("tekenset", "drawing set", 5, 15),
+                    ("strip", "comic", 4, 9), ("badmintonset", "badminton set", 10, 25)
+                ];
+                var first = random.Next(things.Length);
+                var second = (first + random.Next(1, things.Length)) % things.Length;
+                var name = AppliedExercises.Names[random.Next(AppliedExercises.Names.Length)];
+
+                // Group 5 stays in the cheaper half of each range. The step decides how the price
+                // looks in a shop: € 7,50 (step 1), € 7,45 (step 2) or € 7,49 (step 3).
+                int Price((string Nl, string En, int Min, int Max) thing)
+                {
+                    var top = group == 5 ? (thing.Min + thing.Max) / 2 : thing.Max;
+                    var cents = random.Next(thing.Min * 100, top * 100);
+                    return level switch
+                    {
+                        1 => cents / 50 * 50,
+                        2 => cents / 5 * 5,
+                        _ => cents / 10 * 10 + 9
+                    };
+                }
+
+                var firstPrice = Price(things[first]);
+                var secondPrice = Price(things[second]);
+                // A budget in whole euros, always enough for both things.
+                var budget = ((firstPrice + secondPrice) / 100 + random.Next(1, group == 5 ? 11 : 21)) * 100;
+                return Question(
+                    $"{name} heeft € {Euro(budget)}. Een {things[first].Nl} kost € {Euro(firstPrice)} en een {things[second].Nl} € {Euro(secondPrice)}. {name} koopt ze allebei. Hoeveel euro houdt {name} over?",
+                    $"{name} has € {Euro(budget)}. A {things[first].En} costs € {Euro(firstPrice)} and a {things[second].En} € {Euro(secondPrice)}. {name} buys both. How many euros does {name} have left?",
+                    (budget - firstPrice - secondPrice) / 100m,
+                    "Tel de prijzen op en trek dat bedrag af van het geld.",
+                    "Add the prices and subtract that amount from the money.");
+            }
         }
 
         var price = random.Next(group == 7 ? 40 : 80, (group == 7 ? 200 : 400) + level * 50);

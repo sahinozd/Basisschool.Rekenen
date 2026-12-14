@@ -28,9 +28,11 @@ public sealed class AppliedExercisesTests
             {
                 case ExerciseKind.Ratios:
                 {
-                    var rows = Match(question.Prompt, @"Packs: ([\d |]+)\nPencils: ([\d |?]+)\n");
-                    var packsRow = rows.Groups[1].Value.Split(" | ").Select(int.Parse).ToArray();
-                    var pencilsRow = rows.Groups[2].Value.Split(" | ");
+                    Assert.IsNotNull(question.Table, question.Prompt);
+                    Assert.AreEqual(2, question.Table.Rows.Length);
+                    Assert.IsFalse(question.Prompt.Contains('|'), question.Prompt);
+                    var packsRow = question.Table.Rows[0].Skip(1).Select(int.Parse).ToArray();
+                    var pencilsRow = question.Table.Rows[1].Skip(1).ToArray();
                     Assert.AreEqual(level == 3 ? 3 : 2, packsRow.Length);
                     Assert.AreEqual(packsRow.Length, pencilsRow.Length);
                     Assert.AreEqual("?", pencilsRow[^1]);
@@ -41,7 +43,7 @@ public sealed class AppliedExercisesTests
                     {
                         Assert.AreEqual(pencils * packsRow[1], packs * int.Parse(pencilsRow[1]));
                     }
-                    var target = Match(question.Prompt, @"in (\d+) packs\?");
+                    var target = Match(question.Prompt, @"are in (\d+) \w+\?");
                     Assert.AreEqual(Int(target, 1), packsRow[^1]);
                     AssertNumber(question, pencils * Int(target, 1) / packs);
                     break;
@@ -76,24 +78,39 @@ public sealed class AppliedExercisesTests
                 {
                     if (level == 1)
                     {
-                        StringAssert.Contains(question.Prompt, "Each ■ represents 2 books");
-                        var bars = Match(question.Prompt, @"Class A: (■+)\s+Class B: (■+)\s+Class C: (■+)");
-                        AssertNumber(question, (bars.Groups[3].Length - bars.Groups[1].Length) * 2);
+                        StringAssert.Matches(question.Prompt, new Regex(@"Each ■ represents 2 \w+\."));
+                        var bars = Regex.Matches(question.Prompt, @"^(.+): (■+)$", RegexOptions.Multiline);
+                        Assert.AreEqual(3, bars.Count, question.Prompt);
+                        var asked = Match(question.Prompt, @"How many more \w+ did (.+) \w+ than (.+)\?$");
+                        Assert.AreEqual(bars[2].Groups[1].Value, asked.Groups[1].Value, true, question.Prompt);
+                        Assert.AreEqual(bars[0].Groups[1].Value, asked.Groups[2].Value, true, question.Prompt);
+                        AssertNumber(question, (bars[2].Groups[2].Length - bars[0].Groups[2].Length) * 2);
                     }
                     else if (level == 2)
                     {
-                        var row = Match(question.Prompt,
-                            @"class A: (\d+) books; class B: (\d+) books; class C: (\d+) books");
-                        var a = Int(row, 1);
-                        var b = Int(row, 2);
-                        var c = Int(row, 3);
+                        var table = question.Table;
+                        Assert.IsNotNull(table, question.Prompt);
+                        Assert.IsTrue(table.HasHeaderRow);
+                        Assert.AreEqual(4, table.Rows.Length);
+                        Assert.IsTrue(table.Rows.All(row => row.Length == 2));
+                        var a = int.Parse(table.Rows[1][1]);
+                        var b = int.Parse(table.Rows[2][1]);
+                        var c = int.Parse(table.Rows[3][1]);
+                        StringAssert.Contains(question.Prompt.ToLowerInvariant(),
+                            $"did {table.Rows[1][0]} and {table.Rows[2][0]} together".ToLowerInvariant());
                         AssertNumber(question, a + b - c);
                     }
                     else
                     {
-                        var row = Match(question.Prompt,
-                            @"Class A: April (\d+), May (\d+); class B: April (\d+), May (\d+); class C: April (\d+), May (\d+)");
-                        var increases = new[] { Int(row, 2) - Int(row, 1), Int(row, 4) - Int(row, 3), Int(row, 6) - Int(row, 5) };
+                        var table = question.Table;
+                        Assert.IsNotNull(table, question.Prompt);
+                        Assert.AreEqual(4, table.Rows.Length);
+                        Assert.IsTrue(table.Rows.All(row => row.Length == 3));
+                        StringAssert.Contains(question.Prompt, $"from {table.Rows[0][1]} to {table.Rows[0][2]}?");
+                        CollectionAssert.AreEqual(table.Rows.Skip(1).Select(row => row[0]).ToArray(),
+                            question.SelectionOptions!.Select(option => option.Label).ToArray());
+                        var increases = table.Rows.Skip(1)
+                            .Select(row => int.Parse(row[2]) - int.Parse(row[1])).ToArray();
                         Assert.AreEqual(1, increases.Count(value => value == increases.Max()));
                         var expected = ((char)('A' + Array.IndexOf(increases, increases.Max()))).ToString();
                         AssertSelection(question, expected);
@@ -108,37 +125,41 @@ public sealed class AppliedExercisesTests
                     if (level == 1)
                     {
                         Assert.AreEqual(2, prices.Length);
-                        var count = Int(Match(question.Prompt, @"buy (\d+) notebooks"), 1);
+                        var count = Int(Match(question.Prompt, @"buys (\d+) "), 1);
                         AssertNumber(question, prices[0] - count * prices[1]);
                     }
                     else
                     {
+                        // Order in the text: budget, price per item, one-off charge.
                         Assert.AreEqual(3, prices.Length);
-                        var count = decimal.Floor((prices[0] - prices[1]) / prices[2]);
-                        AssertNumber(question, level == 2 ? count : prices[0] - prices[1] - count * prices[2]);
+                        var count = decimal.Floor((prices[0] - prices[2]) / prices[1]);
+                        AssertNumber(question, level == 2 ? count : prices[0] - prices[2] - count * prices[1]);
                     }
                     break;
                 }
                 case ExerciseKind.CriticalReasoning:
                 {
                     bool correct;
+                    var numbers = Regex.Matches(question.Prompt, @"\d+")
+                        .Select(m => int.Parse(m.Value, CultureInfo.InvariantCulture)).ToArray();
+                    Assert.AreEqual(3, numbers.Length, question.Prompt);
+                    StringAssert.Matches(question.Prompt, new Regex(@"says: '.+' Is \w+ right\?$"));
                     if (level == 1)
                     {
-                        var row = Match(question.Prompt,
-                            @"contains (\d+) pencils.*There are (\d+) pencils in (\d+) packs");
-                        correct = Int(row, 1) * Int(row, 3) == Int(row, 2);
+                        // Each container holds n things; claim: there are c things in p containers.
+                        Match(question.Prompt, @"^Each \w+ contains \d+ .+ 'There are \d+ .+ in \d+ ");
+                        correct = numbers[0] * numbers[2] == numbers[1];
                     }
                     else if (level == 2)
                     {
-                        var row = Match(question.Prompt,
-                            @"Of the (\d+) pupils, (\d+) cycle.*'(\d+)%");
-                        correct = Int(row, 2) * 100 == Int(row, 1) * Int(row, 3);
+                        Match(question.Prompt, @"^Of the \d+ .*'That is \d+% of the total\.'");
+                        Assert.AreEqual(0, numbers[1] * 100 % numbers[0], question.Prompt);
+                        correct = numbers[1] * 100 == numbers[0] * numbers[2];
                     }
                     else
                     {
-                        var row = Match(question.Prompt,
-                            @"Monday Noor read (\d+) pages and on Tuesday (\d+) pages.*average of (\d+) pages");
-                        correct = Int(row, 1) + Int(row, 2) == 2 * Int(row, 3);
+                        Match(question.Prompt, @"^On \w+day .+ and on \w+day .+ an average of \d+ ");
+                        correct = numbers[0] + numbers[1] == 2 * numbers[2];
                     }
                     var expected = correct ? "yes" : "no";
                     AssertSelection(question, expected);
@@ -180,7 +201,7 @@ public sealed class AppliedExercisesTests
                     Assert.IsTrue(nlPrices.Length >= 2);
                     CollectionAssert.AreEqual(nlPrices, enPrices);
                 }
-                prompts.Add(en.Prompt);
+                prompts.Add(en.Table is null ? en.Prompt : en.Prompt + string.Join('|', en.Table.Rows.SelectMany(row => row)));
             }
             Assert.IsTrue(prompts.Count > 1, $"{kind}, group {group}, level {level} should vary by seed.");
         }
@@ -200,6 +221,117 @@ public sealed class AppliedExercisesTests
             Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
                 AppliedExercises.Create(kind, 8, 4, new Random(42), true));
         }
+    }
+
+    [TestMethod]
+    public void StoriesUseManyDifferentNamesAndObjects()
+    {
+        foreach (var kind in new[] { ExerciseKind.Budget, ExerciseKind.CriticalReasoning, ExerciseKind.Graphs })
+        foreach (var level in new[] { 1, 2, 3 })
+        {
+            var openings = new HashSet<string>();
+            var speakers = new HashSet<string>();
+            for (var seed = 0; seed < 80; seed++)
+            {
+                var prompt = AppliedExercises.Create(kind, 8, level, new Random(seed), false).Prompt;
+                // Hide the numbers so only the story (names, objects, situation) is compared.
+                openings.Add(Regex.Replace(prompt, @"[\d€,.%]+", "#"));
+                var speaker = Regex.Match(prompt, @"(\p{Lu}\p{Ll}+) zegt:");
+                if (speaker.Success)
+                {
+                    speakers.Add(speaker.Groups[1].Value);
+                }
+            }
+
+            Assert.IsTrue(openings.Count >= 30, $"{kind} level {level} has only {openings.Count} different stories in 80 questions.");
+            if (kind == ExerciseKind.CriticalReasoning)
+            {
+                Assert.IsTrue(speakers.Count >= 10, $"{kind} level {level} has only {speakers.Count} different speakers.");
+            }
+        }
+    }
+
+    [TestMethod]
+    public void ShoppingWordProblemsUseDifferentNamesAndThings()
+    {
+        foreach (var group in new[] { 5, 6 })
+        {
+            var exercise = Exercises.ForGroup(group).Single(item => item.Kind == ExerciseKind.WordProblem);
+            var stories = new HashSet<string>();
+            for (var seed = 0; seed < 300; seed++)
+            {
+                var prompt = Exercises.Create(group, 2, exercise, new Random(seed)).Prompt;
+                if (prompt.Contains('€'))
+                {
+                    StringAssert.Matches(prompt, new Regex(@"^(\p{Lu}\p{Ll}+) heeft € .+ \1 koopt ze allebei\. Hoeveel euro houdt \1 over\?$"));
+                    stories.Add(Regex.Replace(prompt, @"[\d€,.]+", "#"));
+                }
+            }
+
+            Assert.IsTrue(stories.Count >= 40, $"group {group} has only {stories.Count} different shopping stories.");
+        }
+    }
+
+    [TestMethod]
+    public void ShoppingWordProblemsUseRealisticPricesPerThing()
+    {
+        var ranges = new Dictionary<string, (decimal Min, decimal Max)>
+        {
+            ["spel"] = (10, 30), ["boek"] = (6, 20), ["puzzel"] = (5, 15), ["knuffel"] = (8, 25),
+            ["voetbal"] = (10, 30), ["vlieger"] = (5, 20), ["rugzak"] = (15, 40), ["bordspel"] = (15, 35),
+            ["springtouw"] = (3, 10), ["tekenset"] = (5, 15), ["strip"] = (4, 9), ["badmintonset"] = (10, 25)
+        };
+        var culture = CultureInfo.GetCultureInfo("nl-NL");
+        foreach (var group in new[] { 5, 6 })
+        foreach (var level in new[] { 1, 2, 3 })
+        {
+            var exercise = Exercises.ForGroup(group).Single(item => item.Kind == ExerciseKind.WordProblem);
+            for (var seed = 0; seed < 300; seed++)
+            {
+                var prompt = Exercises.Create(group, level, exercise, new Random(seed)).Prompt;
+                if (!prompt.Contains('€'))
+                {
+                    continue;
+                }
+
+                var budget = decimal.Parse(Match(prompt, @"heeft € (\d+,\d{2})").Groups[1].Value, culture);
+                Assert.AreEqual(decimal.Floor(budget), budget, prompt);
+                foreach (Match item in Regex.Matches(prompt, @"(?:Een|een) (\w+) (?:kost )?€ (\d+,\d{2})"))
+                {
+                    var price = decimal.Parse(item.Groups[2].Value, culture);
+                    var (min, max) = ranges[item.Groups[1].Value];
+                    Assert.IsTrue(price >= min && price < max + 0.1m, prompt);
+                    if (group == 5)
+                    {
+                        Assert.IsTrue(price < (int)((min + max) / 2) + 0.1m, prompt);
+                    }
+
+                    var cents = (int)(price * 100) % 100;
+                    Assert.IsTrue(level switch
+                    {
+                        1 => cents % 50 == 0,
+                        2 => cents % 5 == 0,
+                        _ => cents % 10 == 9
+                    }, prompt);
+                }
+            }
+        }
+    }
+
+    [TestMethod]
+    public void LongPromptsPutEachSentenceOnItsOwnLine()
+    {
+        Assert.AreEqual("Kort. Vraag?", PromptLayout.Format("Kort. Vraag?"));
+        Assert.AreEqual(
+            "Van de 40 appels in de kist zijn er 20 rood.\nSam zegt: 'Dat is 50% van het totaal.'\nKlopt wat Sam zegt?",
+            PromptLayout.Format("Van de 40 appels in de kist zijn er 20 rood. Sam zegt: 'Dat is 50% van het totaal.' Klopt wat Sam zegt?"));
+        Assert.AreEqual(
+            "Lisa heeft €\u00A012,50 te besteden voor de sportdag.\nEén frisbee kost €\u00A02,25.\nHoeveel frisbees kan Lisa kopen?",
+            PromptLayout.Format("Lisa heeft € 12,50 te besteden voor de sportdag. Eén frisbee kost € 2,25. Hoeveel frisbees kan Lisa kopen?"));
+        Assert.AreEqual("Op woensdag fietste Milan 8\u00A0km en op donderdag 10\u00A0km. Klopt dat?",
+            PromptLayout.Format("Op woensdag fietste Milan 8 km en op donderdag 10 km. Klopt dat?"));
+        var structured = "Staafgrafiek.\nKlas A: ■■\nHoeveel boeken las klas A in totaal, als elk blokje voor twee boeken staat?";
+        Assert.AreEqual(structured, PromptLayout.Format(structured));
     }
 
     [TestMethod]

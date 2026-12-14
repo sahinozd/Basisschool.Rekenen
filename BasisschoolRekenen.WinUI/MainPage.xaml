@@ -243,7 +243,11 @@
                     <Border Background="#FDFFFFFF" BorderBrush="#FFD9E2EF" BorderThickness="1" CornerRadius="18" Padding="20">
                         <StackPanel Spacing="14">
                             <TextBlock x:Name="MissionLabel" Text="JOUW OPGAVE" FontWeight="Bold" FontSize="12" Foreground="#FF0B766E" CharacterSpacing="120" />
-                            <TextBlock x:Name="QuestionText" FontSize="22" FontWeight="SemiBold" Foreground="#FF172B4D" TextWrapping="Wrap" />
+                            <TextBlock x:Name="QuestionText" FontSize="22" FontWeight="SemiBold" Foreground="#FF172B4D" TextWrapping="Wrap" LineHeight="34" />
+                            <Border x:Name="QuestionTableBorder" Visibility="Collapsed" HorizontalAlignment="Left"
+                                    BorderBrush="#FF9FB8D6" BorderThickness="1" CornerRadius="8" Background="White">
+                                <Grid x:Name="QuestionTableGrid" />
+                            </Border>
                             <Button x:Name="GuideButton" Content="ⓘ  Zo werkt het" Click="Guide_Click" HorizontalAlignment="Left" />
                             <Border x:Name="GuidePanel" Visibility="Collapsed" Background="#FFF0F7FF" BorderBrush="#FFBBDCF4"
                                     BorderThickness="1" CornerRadius="16" Padding="16">

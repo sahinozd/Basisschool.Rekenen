@@ -155,22 +155,31 @@ internal static class MeasurementExercises
                 {
                     var metersPerCentimeter = random.Next(1, 6) * (tier <= 2 ? 10 : 25);
                     var mapDistance = tier >= 4 ? random.Next(4, 20 + tier) / 2m : random.Next(2, 8 + tier);
+                    var scalePrompt = L("Bekijk de schaaltabel. Welk getal hoort op de plaats van het vraagteken?",
+                        "Look at the scale table. What number belongs in the missing cell?");
+                    QuestionTable ScaleTable(string map, string actual) => new(
+                    [
+                        [L("Kaartafstand", "Map distance"), "1 cm", map],
+                        [L("Werkelijke afstand", "Actual distance"), $"{metersPerCentimeter} m", actual]
+                    ]);
                     if (random.Next(2) == 0)
                     {
-                        return Number(
-                            L($"Schaaltabel — kaartafstand: 1 cm | {F(mapDistance)} cm; werkelijke afstand: {metersPerCentimeter} m | ? m. Welk getal hoort op de plaats van het vraagteken?",
-                              $"Scale table — map distance: 1 cm | {F(mapDistance)} cm; actual distance: {metersPerCentimeter} m | ? m. What number belongs in the missing cell?"),
+                        return Number(scalePrompt,
                             L("Vermenigvuldig de kaartafstand met het aantal meters per centimeter.",
                               "Multiply the map distance by the number of metres per centimetre."),
-                            mapDistance * metersPerCentimeter);
+                            mapDistance * metersPerCentimeter) with
+                        {
+                            Table = ScaleTable($"{F(mapDistance)} cm", "? m")
+                        };
                     }
 
-                    return Number(
-                        L($"Schaaltabel — kaartafstand: 1 cm | ? cm; werkelijke afstand: {metersPerCentimeter} m | {F(mapDistance * metersPerCentimeter)} m. Welk getal hoort op de plaats van het vraagteken?",
-                          $"Scale table — map distance: 1 cm | ? cm; actual distance: {metersPerCentimeter} m | {F(mapDistance * metersPerCentimeter)} m. What number belongs in the missing cell?"),
+                    return Number(scalePrompt,
                         L("Deel de werkelijke afstand door het aantal meters per centimeter.",
                           "Divide the actual distance by the number of metres per centimetre."),
-                        mapDistance);
+                        mapDistance) with
+                    {
+                        Table = ScaleTable("? cm", $"{F(mapDistance * metersPerCentimeter)} m")
+                    };
                 }
 
                 if (tier <= 2)
