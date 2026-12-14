@@ -349,7 +349,8 @@ public sealed partial class MainPage
         _selectedCoins.Clear();
         _selectedClock = null;
         _selectedCoin = null;
-        QuestionText.Text = _question.Prompt;
+        QuestionText.Text = PromptLayout.Format(_question.Prompt);
+        DrawQuestionTable(_question.Table);
         InstructionText.Text = _question.Instruction;
         var guide = ExerciseGuides.For(_exercise!.Kind, _english);
         GuideTitle.Text = L($"Uitleg: {_exercise.Name} · groep {_group} · stap {_level}",
@@ -1048,6 +1049,64 @@ public sealed partial class MainPage
 
         var number = ClockChoiceGrid.Items.IndexOf(selected) + 1;
         ClockChoiceText.Text = L($"Je koos klok {number}.", $"You chose clock {number}.");
+    }
+
+    private void DrawQuestionTable(QuestionTable? table)
+    {
+        QuestionTableGrid.Children.Clear();
+        QuestionTableGrid.RowDefinitions.Clear();
+        QuestionTableGrid.ColumnDefinitions.Clear();
+        QuestionTableBorder.Visibility = table is null ? Visibility.Collapsed : Visibility.Visible;
+        if (table is null)
+        {
+            return;
+        }
+
+        var columns = table.Rows.Max(row => row.Length);
+        for (var column = 0; column < columns; column++)
+        {
+            QuestionTableGrid.ColumnDefinitions.Add(new ColumnDefinition
+            {
+                Width = GridLength.Auto, MinWidth = column == 0 ? 0 : 72
+            });
+        }
+
+        var lineBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0x9F, 0xB8, 0xD6));
+        var labelBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0xE8, 0xF1, 0xFB));
+        var missingBrush = new SolidColorBrush(Color.FromArgb(0xFF, 0xFF, 0xF4, 0xD6));
+        for (var row = 0; row < table.Rows.Length; row++)
+        {
+            QuestionTableGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (var column = 0; column < table.Rows[row].Length; column++)
+            {
+                var text = table.Rows[row][column];
+                var isLabel = column == 0 || (table.HasHeaderRow && row == 0);
+                var isMissing = text.StartsWith('?');
+                var cell = new Border
+                {
+                    BorderBrush = lineBrush,
+                    BorderThickness = new Thickness(0, 0,
+                        column < columns - 1 ? 1 : 0,
+                        row < table.Rows.Length - 1 ? 1 : 0),
+                    Background = isMissing ? missingBrush : isLabel ? labelBrush : null,
+                    Padding = new Thickness(16, 8, 16, 8),
+                    Child = new TextBlock
+                    {
+                        Text = text,
+                        FontSize = 22,
+                        FontWeight = isLabel || isMissing ? FontWeights.SemiBold : FontWeights.Normal,
+                        Foreground = new SolidColorBrush(Color.FromArgb(0xFF, 0x17, 0x2B, 0x4D)),
+                        HorizontalAlignment = column == 0 ? HorizontalAlignment.Left : HorizontalAlignment.Center
+                    }
+                };
+                Grid.SetRow(cell, row);
+                Grid.SetColumn(cell, column);
+                QuestionTableGrid.Children.Add(cell);
+            }
+        }
+
+        AutomationProperties.SetName(QuestionTableBorder,
+            string.Join(". ", table.Rows.Select(row => string.Join(", ", row))));
     }
 
     private void DrawCoins(IReadOnlyList<int>? coins)

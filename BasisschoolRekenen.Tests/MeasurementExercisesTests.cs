@@ -37,7 +37,8 @@ public sealed class MeasurementExercisesTests
                 Assert.AreEqual(4, question.SelectionOptions!.Count);
                 continue;
             }
-            var numbers = Regex.Matches(question.Prompt, @"-?\d+(?:\.\d+)?")
+            var tableText = question.Table is null ? "" : string.Join(" ", question.Table.Rows.SelectMany(row => row));
+            var numbers = Regex.Matches(question.Table is null ? question.Prompt : tableText, @"-?\d+(?:\.\d+)?")
                 .Select(match => decimal.Parse(match.Value, CultureInfo.InvariantCulture)).ToArray();
             var expected = kind switch
             {
@@ -49,9 +50,9 @@ public sealed class MeasurementExercisesTests
                 ExerciseKind.Volume when question.Prompt.Contains("container") => numbers[0] * numbers[1] * numbers[2] / 1000,
                 ExerciseKind.Temperature when question.Prompt.Contains("rises") => numbers[0] + numbers[1],
                 ExerciseKind.Temperature when question.Prompt.Contains("falls") => numbers[0] - numbers[1],
-                ExerciseKind.MapsScale when question.Prompt.Contains("Scale table") && question.Prompt.Contains("| ? m")
+                ExerciseKind.MapsScale when question.Table is not null && tableText.EndsWith("? m")
                     => numbers[1] * numbers[2],
-                ExerciseKind.MapsScale when question.Prompt.Contains("Scale table")
+                ExerciseKind.MapsScale when question.Table is not null
                     => numbers[2] / numbers[1],
                 ExerciseKind.MapsScale when question.Prompt.Contains("represents") => numbers[1] * numbers[2],
                 ExerciseKind.MapsScale when question.Prompt.Contains("sections") => (numbers[4] + numbers[5]) * numbers[1] / 100,
@@ -216,17 +217,22 @@ public sealed class MeasurementExercisesTests
             {
                 var nl = MeasurementExercises.Create(ExerciseKind.MapsScale, group, 3, new Random(seed), false);
                 var en = MeasurementExercises.Create(ExerciseKind.MapsScale, group, 3, new Random(seed), true);
-                if (!en.Prompt.Contains("Scale table"))
+                if (en.Table is null)
                 {
                     continue;
                 }
 
-                StringAssert.Contains(nl.Prompt, "Schaaltabel");
-                StringAssert.Contains(en.Prompt, "map distance: 1 cm |");
-                StringAssert.Contains(en.Prompt, "actual distance:");
-                Assert.AreEqual(1, Regex.Matches(en.Prompt, @"\? (?:cm|m)").Count);
-                sawMissingMapDistance |= en.Prompt.Contains("| ? cm");
-                sawMissingActualDistance |= en.Prompt.Contains("| ? m");
+                StringAssert.Contains(nl.Prompt, "schaaltabel");
+                Assert.IsNotNull(nl.Table);
+                Assert.AreEqual("Kaartafstand", nl.Table.Rows[0][0]);
+                Assert.AreEqual("Map distance", en.Table.Rows[0][0]);
+                Assert.AreEqual("1 cm", en.Table.Rows[0][1]);
+                Assert.AreEqual("Actual distance", en.Table.Rows[1][0]);
+                var cells = en.Table.Rows.SelectMany(row => row).ToArray();
+                Assert.AreEqual(1, cells.Count(cell => cell.StartsWith('?')));
+                Assert.IsFalse(en.Prompt.Contains('—') || nl.Prompt.Contains('—'));
+                sawMissingMapDistance |= en.Table.Rows[0][2] == "? cm";
+                sawMissingActualDistance |= en.Table.Rows[1][2] == "? m";
             }
 
             Assert.IsTrue(sawMissingMapDistance);
